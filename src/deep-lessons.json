@@ -1,8 +1,8 @@
 {
   "1": {
     "problem": "Why does a model confidently finish a sentence even when it has no access to the fact?",
-    "intuition": "Think of autocomplete: the model sees a sequence of token IDs and predicts a distribution for the next ID. A token can represent a word, punctuation or a fragment.",
-    "underhood": "The tokenizer translates text into IDs; the model transforms them using learned weights, produces logits, and decoding chooses a token. The chosen token is appended and the process repeats. Context is the input plus generated output, not persistent memory. Temperature reshapes sampling, not factual knowledge.",
+    "intuition": "Think of autocomplete: a model sees pieces of text called tokens and estimates which piece might come next.",
+    "underhood": "A search function follows rules you wrote. A language model learns patterns from many examples. When you send text, it splits it into tokens (small text pieces), gives each token a number for internal processing, and estimates which token should come next. It chooses one, adds it to the text, then repeats. Context is the information supplied for this request. A likely continuation is not necessarily a true fact.",
     "application": "In a React chat, retain conversation history on the server, reserve output tokens and show streaming uncertainty. Use a provider's actual usage fields rather than estimating billing from character length.",
     "exercise": "Experiment with the next-token sampler at temperature 0, then 1.5. Explain why repeated answers differ. Calculate how much of a 4096-token context remains after 700 system + 2500 history + 400 question tokens.",
     "mistakes": "Do not confuse tokens with words, context with memory, or temperature 0 with guaranteed truth. A model's confidence is not a verification mechanism.",

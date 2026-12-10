@@ -1,6 +1,6 @@
 # AI Engineering Field Guide
 
-A 30-day core visual, hands-on AI engineering curriculum for frontend developers with no AI background. React + TypeScript + Vite. Includes 33 chapters (Days 1–4 cover LLM foundations and a first streaming chatbot; the Python & ML track is optional), chapter-specific interactive labs, guided builds, knowledge checkpoints, glossary, notes, bookmarks, and progress tracking. Build one fictional React application, Policy Desk, across six milestones with the downloadable companion workspace.
+A self-paced visual, hands-on AI engineering curriculum with 29 core chapters and 4 optional chapters for frontend developers with no AI background. React + TypeScript + Vite. Includes 33 chapters (Days 1–4 cover LLM foundations and a first streaming chatbot; the Python & ML track is optional), chapter-specific interactive labs, guided builds, knowledge checkpoints, glossary, notes, bookmarks, and progress tracking. Build one fictional React application, Policy Desk, across six milestones with the downloadable companion workspace.
 
 ## Run locally
 Requires Node.js 22 (22.12 or later).

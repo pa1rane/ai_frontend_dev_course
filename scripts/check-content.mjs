@@ -52,3 +52,10 @@ for(const ch of chapters){
  if(customLabIds.includes(ch.id))assert.ok(renderToStaticMarkup(React.createElement(ConceptLab,{id:ch.id})).includes('concept-lab'));
 }
 console.log('33 guided builds, timing plans and knowledge checkpoints; all new lab components render.');
+for (const [i,experiment] of experiments.entries()) {
+ assert.ok(experiment[2].split('\n').every(line=>line.length<=110),`Chapter ${i+1} has overly long experiment lines`);
+}
+assert.ok(chapters.every(c=>!('minutes' in c)), 'Timing must have only one source');
+assert.ok(tutorials['1'].sections.flatMap(s=>s.blocks).some(b=>b.text?.includes('**hallucination**')));
+assert.ok(!/transformer|attention|parameters/.test(path['1'].mechanism));
+console.log('Beginner vocabulary, single timing source and readable playground line lengths verified.');
