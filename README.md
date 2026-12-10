@@ -1,0 +1,28 @@
+# AI Engineering Field Guide
+
+A 30-day visual, hands-on AI engineering curriculum. React + TypeScript + Vite. Includes 30 chapters, 90 captioned animated scenes, interactive labs, quizzes, notes, bookmarks, progress tracking and five projects.
+
+## Run locally
+Requires Node.js 22 (22.12 or later).
+```bash
+npm ci
+npm run dev
+```
+
+## Deploy on GitHub Pages
+1. Copy all files from this folder (including the hidden .github directory) into the intended repository. Do not replace unrelated files in an existing repository without review.
+2. Commit and push to the main branch. If the repository uses another default branch, update the push branch in .github/workflows/deploy.yml.
+3. In GitHub repository Settings → Pages → Build and deployment, set Source to GitHub Actions.
+4. In Actions, choose Deploy course to GitHub Pages, then Run workflow if the first run did not succeed.
+5. When the deploy job succeeds, open its page URL (normally https://USERNAME.github.io/REPOSITORY/). Every subsequent main-branch push rebuilds the course.
+
+Vite uses relative asset paths for compatibility with repository sites. The app has no server routes, API keys, or required backend. All notes and progress stay in the current browser's localStorage; export progress before changing domains and import it on the new site.
+
+GitHub Pages is generally public, even for private repositories on eligible plans. Do not commit personal notes, secrets, or private documents.
+
+## Checks
+```bash
+npx tsc --noEmit
+npm run build
+npm run preview
+```
