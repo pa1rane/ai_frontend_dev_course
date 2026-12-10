@@ -1,6 +1,6 @@
 # AI Engineering Field Guide
 
-A 30-day visual, hands-on AI engineering curriculum. React + TypeScript + Vite. Includes 30 chapters, 90 captioned animated scenes, interactive labs, quizzes, notes, bookmarks, progress tracking and five projects.
+A 33-day visual, hands-on AI engineering curriculum for frontend developers with no AI background. React + TypeScript + Vite. Includes 33 chapters (Days 1–4 cover LLM foundations and a first streaming chatbot; the Python & ML track is optional), 99 captioned animated scenes, interactive labs, quizzes, notes, bookmarks, progress tracking and five projects.
 
 ## Run locally
 Requires Node.js 22 (22.12 or later).
