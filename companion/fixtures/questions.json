@@ -1,0 +1,8 @@
+[
+  {"question":"annual leave","expected":["P1"]},
+  {"question":"refund payments","expected":["P2"]},
+  {"question":"What is the office address?","expected":[]},
+  {"question":"How many sick leave days do I get?","expected":[]},
+  {"question":"money back","expected":[],"note":"lexical baseline cannot infer synonyms; a semantic model may improve this"},
+  {"question":"payroll","expected":[]}
+]

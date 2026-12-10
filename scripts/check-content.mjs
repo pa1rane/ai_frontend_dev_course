@@ -40,3 +40,15 @@ for(const ch of chapters){
 }
 assert.equal(renderToStaticMarkup(React.createElement(InlineText,{text:'**Term:** *example* `value` <script>x</script>'})), '<strong>Term:</strong> <em>example</em> <code>value</code> &lt;script&gt;x&lt;/script&gt;');
 console.log('33 chapters, structured lesson blocks, safe inline rendering, interactive experiments, and 5 projects verified.');
+const path=readJson('../src/learning-path.json');
+const {ConceptLab,customLabIds,compareRetrieval}=loadTs('../src/ConceptLabs.tsx');
+assert.equal(Object.keys(path).length,33);
+for(const ch of chapters){
+ const g=path[ch.id];
+ for(const k of ['objective','mechanism','prerequisite','expected','debug'])assert.ok(g[k],`Missing ${k} in chapter ${ch.id}`);
+ assert.ok(g.steps.length>=3);
+ assert.ok(Object.values(g.time).every(n=>Number.isInteger(n)&&n>0));
+ assert.ok(g.assessment.options[g.assessment.correct]);
+ if(customLabIds.includes(ch.id))assert.ok(renderToStaticMarkup(React.createElement(ConceptLab,{id:ch.id})).includes('concept-lab'));
+}
+console.log('33 guided builds, timing plans and knowledge checkpoints; all new lab components render.');

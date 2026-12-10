@@ -1,6 +1,6 @@
 # AI Engineering Field Guide
 
-A 33-day visual, hands-on AI engineering curriculum for frontend developers with no AI background. React + TypeScript + Vite. Includes 33 chapters (Days 1–4 cover LLM foundations and a first streaming chatbot; the Python & ML track is optional), 99 captioned animated scenes, interactive labs, quizzes, notes, bookmarks, progress tracking and five projects.
+A 30-day core visual, hands-on AI engineering curriculum for frontend developers with no AI background. React + TypeScript + Vite. Includes 33 chapters (Days 1–4 cover LLM foundations and a first streaming chatbot; the Python & ML track is optional), chapter-specific interactive labs, guided builds, knowledge checkpoints, glossary, notes, bookmarks, and progress tracking. Build one fictional React application, Policy Desk, across six milestones with the downloadable companion workspace.
 
 ## Run locally
 Requires Node.js 22 (22.12 or later).
@@ -16,7 +16,7 @@ npm run dev
 4. In Actions, choose Deploy course to GitHub Pages, then Run workflow if the first run did not succeed.
 5. When the deploy job succeeds, open its page URL (normally https://USERNAME.github.io/REPOSITORY/). Every subsequent main-branch push rebuilds the course.
 
-Vite uses relative asset paths for compatibility with repository sites. The app has no server routes, API keys, or required backend. All notes and progress stay in the current browser's localStorage; export progress before changing domains and import it on the new site.
+Vite uses relative asset paths for compatibility with repository sites. The course site itself has no server routes or required backend. The separate downloadable workspace runs locally in mock mode without API keys; optional model providers, PDF extraction, MCP, PostgreSQL and Python exercises are documented in companion/README.md. All notes and progress stay in the current browser's localStorage; export progress before changing domains and import it on the new site.
 
 GitHub Pages is generally public, even for private repositories on eligible plans. Do not commit personal notes, secrets, or private documents.
 

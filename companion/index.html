@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Course companion</title>
+<style>body{font:16px system-ui;max-width:760px;margin:auto;padding:24px;color:#182c38;background:#f7f7f2}section{border:1px solid #ccd3cf;background:white;padding:20px;margin:18px 0;border-radius:12px}input,textarea,button{font:inherit;padding:8px;margin:4px}input,textarea{width:min(94%,420px)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eaf0ec;padding:12px}button{cursor:pointer}label{display:block}</style>
+<h1>AI engineering laboratory</h1><p id="mode">Checking adapter…</p><p>Local-only demo. The fixed demo identity is not production authentication. Do not upload private material.</p>
+<section><h2>1. Chat and streaming</h2><label>Question <input id="q" value="Explain streaming in simple terms"></label><button id="ask">Ask</button><button id="stream">Stream</button><button id="stop">Stop</button><p id="status" role="status"></p><pre id="chat"></pre></section>
+<section><h2>2. Generative dashboard</h2><label>Order ID <input id="order" value="ORD-101"></label><button id="lookup">Look up order</button><pre id="card"></pre></section>
+<section><h2>3. Document retrieval</h2><label>Text document <textarea id="doc">The lunch break is 45 minutes.</textarea></label><button id="upload">Index text</button><label>Question <input id="rq" value="refund payments"></label><button id="rag">Ask with evidence</button><pre id="evidence"></pre></section>
+<section><h2>4. Bounded research agent</h2><label>Step budget <input type="number" id="budget" value="3" min="0" max="4"></label><button id="research">Research question above</button><pre id="trace"></pre></section>
+<script type="module">
+const $=id=>document.getElementById(id);let active;
+const post=(path,data,signal)=>fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal});
+async function json(path,data){const res=await post(path,data),result=await res.json();if(!res.ok)throw Error(result.error);return result}
+async function show(id,fn){$(id).textContent='Working…';try{$(id).textContent=JSON.stringify(await fn(),null,2)}catch(e){$(id).textContent=e.message}}
+$('mode').textContent='Adapter: '+(await (await fetch('/api/mode')).json()).mode;
+$('ask').onclick=()=>{active?.abort();show('chat',()=>json('chat',{question:$('q').value}))};
+$('stream').onclick=async()=>{active?.abort();const controller=new AbortController();active=controller;$('chat').textContent='';$('status').textContent='Submitted';try{const res=await post('stream',{question:$('q').value},controller.signal);if(!res.ok||!res.body)throw Error('Stream failed');const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();$('status').textContent='Streaming';while(true){const {value,done}=await reader.read();if(done)break;if(active!==controller)return;$('chat').textContent+=value}if(active===controller)$('status').textContent='Completed'}catch(e){if(active===controller)$('status').textContent=controller.signal.aborted?'Cancelled':e.message}};
+$('stop').onclick=()=>active?.abort();
+$('lookup').onclick=()=>show('card',()=>json('order',{id:$('order').value}));
+$('upload').onclick=()=>show('evidence',()=>json('upload',{text:$('doc').value}));
+$('rag').onclick=()=>show('evidence',()=>json('rag',{question:$('rq').value}));
+$('research').onclick=()=>show('trace',()=>json('research',{question:$('rq').value,budget:Number($('budget').value)}));
+</script></html>
