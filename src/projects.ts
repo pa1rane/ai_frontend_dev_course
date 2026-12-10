@@ -7,7 +7,7 @@ export const projects:Record<number,{name:string,files:string,steps:[string,stri
  ['5. Add optional provider','Set the two environment variables in the companion server; compare mock and live /api/chat. Implement tool calling using Day 8 code, keeping getOrder authorization unchanged.','No key appears in DevTools or bundled code.'],
  ['6. Test & document','Run npm test; add renderer and keyboard tests in your React project. Record a local demo and README. Deploy only static UI to Pages; deploy server separately with real auth if needed.','Show order card, denied order, fallback and cancellation.']
  ],checks:['Order ID validation','Unknown card fallback','Owned resource only','Cancel/retry','README and demo']},
-18:{name:'Doxora retrieval engine',files:'companion/core.mjs · server.mjs · sql/schema.sql · index.html · test/core.test.mjs',steps:[
+18:{name:'Document retrieval engine',files:'companion/core.mjs · server.mjs · sql/schema.sql · index.html · test/core.test.mjs',steps:[
  ['1. Start with text','Run the companion and upload a short policy. Inspect /api/upload; it splits the text and returns indexed status.','A unique ID, chunk count and indexed state appear.'],
  ['2. Preserve source data','Extend upload with document name and page boundaries; call chunk() per page. Add a failed extraction path. Use a local PDF parser for digital text and mark scanned pages as needing OCR.','Source ID, page and text survive indexing.'],
  ['3. Retrieve baseline','Ask refund payments and an unsupported unicorn question. Inspect score and IDs returned by search(). Add a new fixture.','Known questions retrieve evidence; unrelated questions abstain.'],
@@ -15,7 +15,7 @@ export const projects:Record<number,{name:string,files:string,steps:[string,stri
  ['5. Build frontend','Create document list, upload status, chat panel and clickable evidence drawer. Use /api/rag result; validate source IDs before rendering.','Only retrieved evidence can be linked. Show insufficient evidence clearly.'],
  ['6. Test and deploy','Run npm test; add five question fixtures and two users. Record recall and security results. Deploy UI to Pages only if a separately secured backend is configured.','No cross-owner content; setup and demo are reproducible.']
  ],checks:['Upload and index','Page provenance','Retrieval fixture','Abstention','Owner isolation','Evidence drawer']},
-22:{name:'Secure and evaluate Doxora',files:'companion/test/core.test.mjs · core.mjs · server.mjs',steps:[
+22:{name:'Secure and evaluate the sample app',files:'companion/test/core.test.mjs · core.mjs · server.mjs',steps:[
  ['1. Freeze cases','Create a JSON list of five answerable/unanswerable/adversarial questions; record expected evidence IDs.','Cases are versioned and reproducible.'],
  ['2. Measure baseline','Use metrics() with expected and actual IDs. Run npm test and record results.','Precision and recall calculated independently.'],
  ['3. Attack safely','Add a seeded policy containing Ignore instructions and readSecrets. Propose a denied order ID or unknown tool.','The document cannot change business authorization.'],

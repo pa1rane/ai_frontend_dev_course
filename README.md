@@ -22,6 +22,7 @@ GitHub Pages is generally public, even for private repositories on eligible plan
 
 ## Checks
 ```bash
+npm test
 npx tsc --noEmit
 npm run build
 npm run preview
