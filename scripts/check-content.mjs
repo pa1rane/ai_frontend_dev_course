@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import ts from 'typescript';
+const require=createRequire(import.meta.url);
+const loadTs=path=>{
+  const src=fs.readFileSync(new URL(path,import.meta.url),'utf8');
+  const js=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
+  const exp={};new Function('require','exports',js)(require,exp);return exp;
+};
+const readJson=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url),'utf8'));
+const chapters=readJson('../src/chapters.json');
+const tutorials=readJson('../src/tutorials.json');
+const {LessonBlock,InlineText}=loadTs('../src/LessonProse.tsx');
+const {stories}=loadTs('../src/stories.ts');
+const {experiments}=loadTs('../src/experiments.ts');
+const {projects}=loadTs('../src/projects.ts');
+assert.equal(chapters.length,33);
+assert.equal(Object.keys(tutorials).length,33);
+assert.equal(stories.length,33);
+assert.equal(experiments.length,33);
+assert.equal(Object.keys(projects).length,5);
+for(const ch of chapters){
+  const id=ch.id;
+  const t=tutorials[id];
+  assert.ok(t.sections.length>=4);
+  const blocks=t.sections.flatMap(s=>s.blocks);
+  assert.ok(blocks.some(b=>b.type==='ol'||b.type==='ul'),`No list in chapter ${id}`);
+  assert.equal(blocks.filter(b=>b.type==='callout').length,1);
+  const html=renderToStaticMarkup(React.createElement(React.Fragment,null,...blocks.map((block,i)=>React.createElement(LessonBlock,{block,key:i}))));
+  assert.match(html,/<strong>/,`Missing emphasis in chapter ${id}`);
+  assert.match(html,/<(?:ol|ul) class="lesson-list/);
+  assert.match(html,/<aside class="lesson-callout/);
+  assert.doesNotMatch(html,/\*\*|`/,`Unrendered markup in chapter ${id}`);
+  for(const key of ['checkQuestion','checkAnswer','next']) assert.ok(t[key]);
+  assert.ok(new Function(experiments[id-1][2])()!==undefined);
+  assert.equal(stories[id-1].length,3);
+}
+assert.equal(renderToStaticMarkup(React.createElement(InlineText,{text:'**Term:** *example* `value` <script>x</script>'})), '<strong>Term:</strong> <em>example</em> <code>value</code> &lt;script&gt;x&lt;/script&gt;');
+console.log('33 chapters, structured lesson blocks, safe inline rendering, interactive experiments, and 5 projects verified.');
