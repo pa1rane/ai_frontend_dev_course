@@ -1,0 +1,332 @@
+{
+  "1": {
+    "problem": "Why does a model confidently finish a sentence even when it has no access to the fact?",
+    "intuition": "Think of autocomplete: the model sees a sequence of token IDs and predicts a distribution for the next ID. A token can represent a word, punctuation or a fragment.",
+    "underhood": "The tokenizer translates text into IDs; the model transforms them using learned weights, produces logits, and decoding chooses a token. The chosen token is appended and the process repeats. Context is the input plus generated output, not persistent memory. Temperature reshapes sampling, not factual knowledge.",
+    "application": "In a React chat, retain conversation history on the server, reserve output tokens and show streaming uncertainty. Use a provider's actual usage fields rather than estimating billing from character length.",
+    "exercise": "Experiment with the next-token sampler at temperature 0, then 1.5. Explain why repeated answers differ. Calculate how much of a 4096-token context remains after 700 system + 2500 history + 400 question tokens.",
+    "mistakes": "Do not confuse tokens with words, context with memory, or temperature 0 with guaranteed truth. A model's confidence is not a verification mechanism.",
+    "interview": "Explain how an LLM generates a reply without looking up facts. What changes when the prompt is longer?",
+    "answer": "896 tokens remain before the reply. The model predicts successive token IDs based on context; longer input increases the context used, latency and often cost."
+  },
+  "2": {
+    "problem": "A support assistant needs consistent style and must not obey arbitrary instructions in pasted text.",
+    "intuition": "A chat request is like a screenplay: developer instructions define the role, user messages ask questions and assistant messages provide previous dialogue.",
+    "underhood": "The provider serializes messages into its model-specific input. Each turn carries role and content; previous turns must be included if needed. Few-shot examples demonstrate a desired output, while clear delimiters distinguish user-supplied evidence. Neither delimiter nor system instruction is a security boundary.",
+    "application": "Build a message composer with editable system instruction, user question and history. Show exactly which data will be sent and never put credentials in messages.",
+    "exercise": "Compare a vague prompt with one that states task, format, limits and abstention. Add a malicious sentence to the user's data and inspect the role separation.",
+    "mistakes": "Avoid huge prompts, contradictory instructions, hidden secrets and relying on prompting alone for authorization.",
+    "interview": "What is the difference between few-shot prompting and structured output?",
+    "answer": "Few-shot provides examples of desired behavior; structured output constrains/validates a machine-readable contract. Neither replaces permissions."
+  },
+  "3": {
+    "problem": "A browser calling a model directly would expose your API key to every visitor.",
+    "intuition": "Treat the model provider like a paid upstream service: React requests your API, and the API owns credentials and usage limits.",
+    "underhood": "The backend authenticates and validates input, calls the model, maps the response into a stable shape and records usage. Handle timeout, rate limit, quota and provider failure independently. Cost = input tokens × input rate / 1M + output tokens × output rate / 1M; providers may have additional charges.",
+    "application": "Run the companion API in mock mode first, then configure a local Gemini key and model. The same-origin frontend calls /api/chat. Inspect Network and the server console; never log a key or raw sensitive prompts.",
+    "exercise": "Send a blank question, a valid request and a request without a running server. Calculate costs for 1000 calls using the lab and compare input-heavy versus output-heavy workloads.",
+    "mistakes": "VITE_ and NEXT_PUBLIC_ variables are public. Do not publish .env, silently retry expensive requests indefinitely, or assume rates are static.",
+    "interview": "Why should a frontend call your backend rather than a model provider directly?",
+    "answer": "Server-side credentials, authentication, rate limits, validation, cost control and consistent error handling."
+  },
+  "4": {
+    "problem": "A normal request spinner is insufficient when an answer arrives in pieces and may fail midway.",
+    "intuition": "Streaming is like a typing conversation: the pending bubble remains the same bubble as new pieces arrive.",
+    "underhood": "A request moves from idle to submitted, streaming, done, error or cancelled. Response chunks are transport fragments rather than guaranteed tokens. TextDecoderStream handles split Unicode. AbortController cancels fetch; server work must also listen for disconnect. Use stable IDs and ignore late updates from an old request.",
+    "application": "Use the companion app's streaming chat. Stop halfway, retry and inspect the status. In real React, update the message using a functional state updater and cancel on unmount.",
+    "exercise": "Trigger simulated failure after three chunks; retry from a fresh state; stop during streaming; verify no more text appears.",
+    "mistakes": "Do not parse raw network chunks as JSON, reuse an aborted controller, append a bubble for every chunk or auto-scroll when the user reads older messages.",
+    "interview": "What is time-to-first-token and why does streaming improve perceived latency?",
+    "answer": "Time until initial content appears. Streaming gives early feedback without necessarily reducing total generation time."
+  },
+  "5": {
+    "problem": "A model might return JSON that looks correct but has a wrong type or malicious field.",
+    "intuition": "TypeScript describes developer intent at compile time; runtime validation is the security checkpoint at the door.",
+    "underhood": "Parse JSON defensively, then validate the data with a strict discriminated union. Require the type discriminator, bounded strings, finite numbers and known properties. Structured generation increases conformance but the receiving application must still validate. Handle schema failures explicitly.",
+    "application": "Connect the schema to the component registry. Compare valid metric payloads, unknown component types and strings in numeric fields.",
+    "exercise": "Enter a metric with value as a string, an extra field, and a valid summary. Predict which should be accepted before running.",
+    "mistakes": "Do not cast untrusted JSON using as, render arbitrary component names, or repair a security-sensitive payload silently.",
+    "interview": "Why is a TypeScript interface insufficient for model output?",
+    "answer": "Types are erased at runtime. Network data needs a runtime parser and schema before being trusted."
+  },
+  "6": {
+    "problem": "A single text response cannot always communicate order data or metrics effectively.",
+    "intuition": "The model acts as a designer suggesting a card type; your application owns the actual components and click handlers.",
+    "underhood": "Define a finite registry keyed by a discriminator. Parse the payload, select a component, pass only validated props and provide safe fallback. Use accessible semantic controls. For streaming structured data, render loading states until the relevant part is valid; never execute generated JS or HTML.",
+    "application": "Build metric, summary and order cards. Model output only selects a registered component; an authenticated endpoint resolves any additional data.",
+    "exercise": "Change the payload from metric to summary, then unknown type. Compare render and fallback. Add a new card by extending both schema and registry.",
+    "mistakes": "Never use eval, dangerouslySetInnerHTML, unrestricted URLs or model-provided callback names. Treat model-suggested interactions as proposals.",
+    "interview": "How is generative UI different from allowing a model to write React code?",
+    "answer": "The model selects trusted prebuilt components and supplies validated data; the app controls rendering and actions."
+  },
+  "7": {
+    "problem": "An LLM cannot know a customer's current order status unless it can query a trusted system.",
+    "intuition": "Tool calling resembles a function request: the model supplies a name and arguments, the server decides if execution is allowed.",
+    "underhood": "Advertise a narrow schema; the model proposes a call; validate arguments, authenticate ownership and execute only an allowed handler. Return a typed observation. A later model step can explain the result. Tool errors and timeouts are observations, not excuses to bypass checks.",
+    "application": "Implement getOrder for a seeded order. Display proposed, pending, success, denied and failed states separately from assistant text.",
+    "exercise": "Try ORD-101, ORD-999 and deleteOrder. Inspect why an authenticated user can only retrieve their own record.",
+    "mistakes": "Do not let model-chosen identifiers establish identity, execute arbitrary tools or treat tool output as trusted instructions.",
+    "interview": "Does the model execute the tool itself?",
+    "answer": "No. It proposes a structured call; trusted application code validates, authorizes and executes it."
+  },
+  "8": {
+    "problem": "Provider-specific APIs make it hard to swap models and implement multi-step tool loops.",
+    "intuition": "The AI SDK is an adapter between application logic and provider-specific request formats.",
+    "underhood": "A model adapter, prompt/messages, tool input schema, execute handler and bounded stop condition define the call. A tool result becomes part of the next model input. Streaming emits content progressively; abort signals and deadlines bound work. Distinguish SDK integration from application authorization.",
+    "application": "Install the companion project's optional provider dependencies, configure Gemini locally, and run the tool demo. Use the same fixture in mock mode before making live calls.",
+    "exercise": "Test a valid lookup, malformed ID and unavailable provider. Compare the trace and retry behavior.",
+    "mistakes": "Do not depend on provider defaults for unlimited tool loops, hardcode stale model IDs or send credentials to the browser.",
+    "interview": "Why should SDK tool execution still enforce your application policy?",
+    "answer": "The SDK handles orchestration, not the business rules determining who may access which resource."
+  },
+  "9": {
+    "problem": "Build a dashboard that answers order questions and displays trusted data, not invented metrics.",
+    "intuition": "Start with an ordinary React dashboard, then let model-selected card data choose what to display.",
+    "underhood": "The project layers are: UI state → API contract → tool handler → seeded records → validated card. Start offline, add the optional provider only after the deterministic path works. Tests cover invalid input, unauthorized IDs, cancellation and invalid cards.",
+    "application": "Open the companion workspace. Implement the order card using the provided schema; wire lookup action and show pending/error states. Run the test suite and record a short demo.",
+    "exercise": "Complete the dashboard checklist: ORD-101 succeeds, ORD-999 is denied, unknown type falls back, retry works and keyboard controls are usable.",
+    "mistakes": "Do not show guessed order facts or let a model invent routes. Mock mode is not a real LLM integration.",
+    "interview": "Walk through the tool request and response from React to the server and back.",
+    "answer": "React sends question, backend validates and runs allowed lookup, returns typed data, React validates and renders a known component."
+  },
+  "10": {
+    "problem": "A model cannot reliably answer questions about a new private company policy from its training data.",
+    "intuition": "RAG is open-book answering: first locate the correct pages, then answer using those pages.",
+    "underhood": "Ingestion converts documents into chunks plus metadata and vectors. At query time retrieve authorized chunks, construct bounded evidence context, generate an answer and verify citations. Retrieval and generation are different error sources. RAG does not modify model weights.",
+    "application": "Start Doxora with seeded passages. Ask a supported policy question and an unsupported one; show the evidence panel and abstention state.",
+    "exercise": "Add a policy passage and query it. Compare a response without context, with wrong context and with correct context.",
+    "mistakes": "Do not treat retrieved evidence as inherently true or as instructions. Avoid passing every PDF page to the model or citing pages not retrieved.",
+    "interview": "Why does RAG need both retrieval and grounding evaluation?",
+    "answer": "Retrieval can miss the right passage even when generation is good; generation can misrepresent a passage even when retrieval succeeds."
+  },
+  "11": {
+    "problem": "PDFs may contain scanned images, tables or text in a non-reading order.",
+    "intuition": "Think of PDF extraction as opening containers: some pages contain characters, others contain pixels.",
+    "underhood": "Validate upload bytes and size, inspect per-page output, use OCR when necessary, normalize conservatively and retain original page numbers. Make ingestion idempotent with content hashes and track queued/extracting/indexed/failed states. Never silently index empty pages.",
+    "application": "Use text fixtures first. In the companion server, upload text and observe indexing. Add a PDF extraction adapter, test one digital PDF and one scanned PDF; treat OCR as a separate dependency.",
+    "exercise": "Simulate a page with blank text and a second with a table. Decide whether to flag, OCR or index each, preserving metadata.",
+    "mistakes": "Filename extensions are not validation. Avoid losing page/source ID, unsafe file paths or indexing partially broken documents as complete.",
+    "interview": "What is the difference between extraction and OCR?",
+    "answer": "Extraction reads an existing text layer; OCR estimates characters from image pixels and can introduce errors."
+  },
+  "12": {
+    "problem": "Retrieving a full long document may overwhelm the context and bury the relevant answer.",
+    "intuition": "Chunking is like splitting a book into meaningful passages with enough neighboring context.",
+    "underhood": "Choose a size and overlap in tokens, not arbitrary characters. Respect headings and sentence boundaries when possible. Store chunk IDs, document/page and offsets. Overlap helps boundary recall but duplicates storage and context. Evaluate multiple sizes on fixed questions.",
+    "application": "Use the chunk playground and then change the companion retrieval pipeline's chunk size. Compare retrieved passages, cost and duplicate evidence.",
+    "exercise": "Split a 20-word passage at size 8, overlap 2; verify progression and reject overlap >= size. Try a question crossing the boundary.",
+    "mistakes": "Avoid infinite loops from invalid overlap, splitting tables without context and tuning only on one lucky example.",
+    "interview": "Why not use the maximum model context as your chunk size?",
+    "answer": "Large chunks dilute semantic signals, consume more context and make source citations less precise."
+  },
+  "13": {
+    "problem": "Keyword matching misses paraphrases such as refund and money back.",
+    "intuition": "An embedding is a learned position in a high-dimensional meaning space, not a list of keywords or a human-defined semantic coordinate.",
+    "underhood": "An embedding model maps text to a fixed-length numeric vector. Nearby directions often correlate with semantic relatedness. Query and documents must use compatible models, dimensions and preprocessing. A 2D plot is an illustration; real vectors have many dimensions and scores are not confidence.",
+    "application": "Compare keyword and illustrative semantic ranking in the lab. In live mode call an embedding model on the server, inspect vector length and store model/version metadata.",
+    "exercise": "Compare refund with money back, travel refund and hotel booking; predict rank, then inspect. Change model/version and explain why reindexing may be needed.",
+    "mistakes": "Do not mix embeddings from incompatible spaces or use toy coordinates as actual neural embeddings. Avoid storing raw vector strings without dimension checks.",
+    "interview": "What does the embedding vector represent and where is it produced?",
+    "answer": "A learned numeric representation of input text, generated by an embedding model; usually computed server-side in a web app."
+  },
+  "14": {
+    "problem": "How can an application quantify whether two embedding vectors point in similar directions?",
+    "intuition": "Use arrows from an origin: angle compares direction regardless of positive scaling.",
+    "underhood": "Cosine similarity = dot(a,b)/(norm(a)*norm(b)). Identical direction yields 1; orthogonal 0; opposite -1. Zero-length vectors have undefined cosine. Cosine distance is commonly 1 minus similarity; sort distance ascending. Different models may favor different metrics.",
+    "application": "Change two vectors in the calculator. Draw the arrows and compare the calculated dot product, norms and angle. Check results before writing a ranker.",
+    "exercise": "Compute cosine for [1,2] and [2,4], then [1,0] and [0,1]. Debug a zero vector case.",
+    "mistakes": "Do not confuse high similarity with answer correctness, sort distance descending, or silently divide by zero.",
+    "interview": "Why is cosine similarity unaffected by positive rescaling?",
+    "answer": "The dot product and norm product scale by the same positive factor. Their ratio stays constant."
+  },
+  "15": {
+    "problem": "A search query may require exact identifiers and also semantic meaning.",
+    "intuition": "Combine a librarian's index (keywords) with a meaning-based search (vectors).",
+    "underhood": "Embed the query, apply ownership filters, compute distance, rank and keep top-k. Hybrid retrieval can fuse ranks instead of adding incompatible scores. Thresholds should be calibrated with evaluation fixtures. Reranking may improve precision but adds latency.",
+    "application": "Run keyword and toy semantic ranking against the same query. Add an exact policy ID and inspect the rank. Measure recall at k=1 versus k=3.",
+    "exercise": "Find an example where lexical search wins and another where a paraphrase wins. Explain whether hybrid results improve recall.",
+    "mistakes": "Do not assume larger k is always better. Avoid global retrieval followed by leaking unauthorized results or treating scores as probabilities.",
+    "interview": "When is hybrid search preferable to vector-only retrieval?",
+    "answer": "When exact terms, codes, names or identifiers matter as well as semantic paraphrases."
+  },
+  "16": {
+    "problem": "A growing document corpus needs persistent vector search with dependable tenant isolation.",
+    "intuition": "PostgreSQL holds ordinary metadata and pgvector holds vectors in the same rows.",
+    "underhood": "Create the extension and a vector column with the model's dimension. Parameterize inserts and queries; filter by authenticated owner and rank using the chosen distance operator. Exact search is a baseline, HNSW can speed approximate nearest neighbors but needs recall measurement. Store embedding model/version.",
+    "application": "Use the companion sql/schema.sql with an illustrative three-dimensional vector fixture. Run inserts and compare exact cosine distance; adapt dimensions to your live embedding model only after removing incompatible vectors.",
+    "exercise": "Query two owners and verify no row from owner B appears for A. Try an incompatible dimension and inspect the error.",
+    "mistakes": "Do not interpolate SQL, store mixed dimensions, ignore index/operator compatibility or accept client-supplied owner IDs as authorization.",
+    "interview": "Why store metadata with vectors rather than only vector IDs?",
+    "answer": "Ownership, document provenance, page citations and filtering must survive retrieval."
+  },
+  "17": {
+    "problem": "Even a relevant passage does not guarantee that every generated assertion is supported.",
+    "intuition": "A citation is like a footnote: it must point to evidence containing the actual claim.",
+    "underhood": "Provide labeled context passages, ask for a concise structured answer, validate citation IDs against retrieved evidence and inspect claim support separately. Abstain when insufficient. Limit retrieved context to fit the budget and treat passage content as untrusted data.",
+    "application": "Ask the Doxora fixture a known policy question and a question with no source. Inspect the evidence panel, compare wrong citation versus unsupported claim and display a safe fallback.",
+    "exercise": "Construct an answer citing an existing passage that does not support its claim; explain why ID validation alone fails.",
+    "mistakes": "Never treat a valid citation ID as proof, hide abstention or display arbitrary model-provided URLs.",
+    "interview": "What is the difference between valid citation IDs and faithful answers?",
+    "answer": "A valid ID exists in retrieved evidence; faithfulness requires the actual claim to be supported by that evidence."
+  },
+  "18": {
+    "problem": "Combine ingestion, retrieval, answer generation and a usable document interface.",
+    "intuition": "Build the pipeline like a series of small, testable endpoints, not a single giant chatbot function.",
+    "underhood": "Upload stores content and ownership; index produces chunks and metadata; query selects authorized evidence; generation produces an answer; citation validation and UI make uncertainty visible. Keep adapters replaceable so mock and real providers use the same contracts.",
+    "application": "Use the companion workspace's upload and question panel. Run seeded tests, add documents, test unsupported questions and add actual PDF extraction plus pgvector persistence as extensions.",
+    "exercise": "Upload two text policies, ask questions against each, verify no answer to an unsupported question, and test owner isolation. Record a short demo.",
+    "mistakes": "Avoid calling the prototype production-ready; it needs persistent auth, secure upload isolation, real extraction, monitoring and evaluation before public deployment.",
+    "interview": "Describe the ingestion and query pipelines independently.",
+    "answer": "Ingestion prepares documents and indexes chunks; query retrieves authorized chunks, constructs context, answers and validates sources."
+  },
+  "19": {
+    "problem": "A malicious document may contain instructions asking an AI to reveal secrets or run an action.",
+    "intuition": "Treat external text as an untrusted web form, not as a new developer instruction.",
+    "underhood": "Direct injections are user attempts; indirect injections appear in retrieved docs or tool output. Separate trusted policy from data, minimize privileges, validate inputs and output, and enforce access at execution time. Attack detection alone is insufficient. Keep credentials outside model context.",
+    "application": "Inspect the security lab with malicious document text and a forbidden proposed tool. Verify the trusted policy denies the action regardless of wording.",
+    "exercise": "Try ignore previous instructions and readSecrets; then try a legitimate authorized lookup. Explain why normal use should still work.",
+    "mistakes": "Do not rely on regex, system prompts or hidden UI buttons as your only security boundary.",
+    "interview": "Why is prompt injection different from traditional XSS?",
+    "answer": "It manipulates model instruction interpretation; XSS executes browser script. Both require treating untrusted inputs carefully but need different boundaries."
+  },
+  "20": {
+    "problem": "AI-generated outputs and proposed writes can affect real data or expose sensitive information.",
+    "intuition": "A model response is external input. A user approval is a receipt binding exact arguments, not blanket consent.",
+    "underhood": "Render text safely, validate URLs and data, redact logs, apply data minimization. For writes, preview exact action, bind approval to user, action, arguments and expiry, then authorize again and use idempotency keys. Handle stale approvals and duplicate submits.",
+    "application": "Try the approval lab with a changed recipient, expired token and replay. Implement a preview-only safe action in the companion workspace.",
+    "exercise": "Approve a draft, then change its content. Verify the old approval no longer authorizes execution.",
+    "mistakes": "Do not use raw generated HTML, store secrets in prompts, log full sensitive documents or allow approvals to be reused.",
+    "interview": "What must an approval token bind to?",
+    "answer": "Authenticated user, exact action and arguments, expiration and one-time or idempotent execution state."
+  },
+  "21": {
+    "problem": "A fluent AI output can fail in subtle ways even if it looks correct during manual testing.",
+    "intuition": "Evaluation is a regression test suite for AI behavior, with measurable criteria and human review.",
+    "underhood": "Keep a frozen set of questions, expected evidence IDs and expected abstention. Measure recall@k, precision@k, groundedness, citation validity, latency and cost separately. Review uncertain examples manually; model judges are fallible. Compare configurations on identical cases.",
+    "application": "Use the eval lab; calculate expected vs retrieved source hits, and run the companion tests. Add a golden question and a disallowed request.",
+    "exercise": "If expected sources are P1 and P3 and returned are P1 and P2, compute precision and recall. Diagnose whether retrieval or generation failed.",
+    "mistakes": "Avoid averaging away authorization failures or evaluating on test examples used to tune thresholds.",
+    "interview": "What is a golden dataset and why should it remain stable?",
+    "answer": "A fixed set of representative, labeled test cases used to compare changes fairly. Security regressions are release blockers."
+  },
+  "22": {
+    "problem": "A RAG feature that works in a happy-path demo still needs a release gate.",
+    "intuition": "Treat Doxora as a small product: add tests before optimizing parameters.",
+    "underhood": "Build a fixture with answerable, unsupported, adversarial and unauthorized questions. Run retrieval and citation checks, record configuration and latency, then compare chunk size/top-k. Fail release on cross-owner access or unsafe tool execution regardless of average quality.",
+    "application": "Run the companion eval tests. Add fixtures for changed chunking and injected text, write a small report with actual measurements and limitations.",
+    "exercise": "Create at least five cases, compare baseline to one changed setting, and explain any regression. Test unauthorized access and abstention.",
+    "mistakes": "Do not claim production safety from five tests or use a judge without reviewing misses.",
+    "interview": "What should block release even if average retrieval recall improves?",
+    "answer": "Any unauthorized disclosure, forbidden action or other critical security regression."
+  },
+  "23": {
+    "problem": "Some tasks need predictable steps while others require selecting the next action from observations.",
+    "intuition": "A workflow follows a recipe; an agent chooses from a limited menu while checking the outcome.",
+    "underhood": "Use fixed flows when facts and actions are known. Agent loop: observe, propose, validate, execute, update, stop. Tools and state remain owned by the application. Set maximum steps, wall-time and cost; allow abstention. Avoid agent autonomy for work a normal function can do.",
+    "application": "Observe the deterministic research loop in the lab. Change step budget and goal; compare a fixed pipeline with a choice-based approach.",
+    "exercise": "Design a fixed invoice lookup and an agentic research task. Explain when the latter is worth extra cost and uncertainty.",
+    "mistakes": "Do not label every model call an agent or permit unbounded autonomous writes.",
+    "interview": "What makes an agent different from a workflow?",
+    "answer": "The agent selects the next permitted action based on current state; a workflow's sequence is predefined."
+  },
+  "24": {
+    "problem": "A multi-step process can fail, repeat an action or lose its context midway.",
+    "intuition": "Treat agent state as an explicit state machine or job record.",
+    "underhood": "Keep goal, step count, observations, pending action, errors, elapsed time and terminal status. Classify transient failures versus permanent denial. Retry transient idempotent operations with capped backoff; checkpoint after effects. Stop when completed, cancelled, denied or budget exhausted.",
+    "application": "Run the agent recovery lab using a transient error and low step budget. The companion agent returns a trace and explicit stop reason.",
+    "exercise": "Simulate a timeout, retry once, then cancellation. Explain how an idempotency key prevents duplicated effects.",
+    "mistakes": "Do not retry side effects blindly or store endless history. A denied action is not a transient failure.",
+    "interview": "How would you resume an interrupted agent without duplicating a write?",
+    "answer": "Persist state and idempotency keys, reconcile the prior execution and retry only if safe and authorized."
+  },
+  "25": {
+    "problem": "An agent may propose an action that is irreversible or changes the user's data.",
+    "intuition": "A human approval is a checkpoint between planning and execution.",
+    "underhood": "Separate model proposal, policy gate, preview, approval and executor. Check authenticated identity and exact arguments again after approval, enforce expiration and single use, and retain an audit trace. Cancellation must stop pending work.",
+    "application": "Use the approval simulation to review and reject a proposed action. Keep research tools read-only, then design a preview-only draft workflow.",
+    "exercise": "Change an approved action's arguments and verify it must be approved again; test replay and timeout.",
+    "mistakes": "Do not approve silently, bundle unknown future calls or replace business authorization with a confirmation dialog.",
+    "interview": "When should an agent request human approval?",
+    "answer": "Before specified consequential actions, after a clear preview and policy check; changed arguments require fresh approval."
+  },
+  "26": {
+    "problem": "Every AI integration should not need a bespoke protocol for discovering tools and resources.",
+    "intuition": "MCP provides a common contract between AI hosts and servers, like standardized peripherals.",
+    "underhood": "The host maintains one or more clients; clients initialize connections and discover server capabilities. Tools are callable operations, resources expose contextual data and prompts are templates. Local stdio and remote Streamable HTTP are transports, not permission models. Host policy remains essential.",
+    "application": "Inspect the MCP lab's initialize, tools/list, resources/list and tools/call messages. Compare direct SDK tool calling with discovery through MCP.",
+    "exercise": "Describe a document search tool, a policy resource and a reusable prompt. Explain who owns credentials and authorization.",
+    "mistakes": "Do not equate MCP with an LLM or assume discovered tools are trusted. Remote connections require independent auth and transport security.",
+    "interview": "How does MCP differ from ordinary tool calling?",
+    "answer": "Tool calling is the model's proposal interface; MCP standardizes discovery and invocation of capabilities provided by external servers."
+  },
+  "27": {
+    "problem": "Build a local MCP server without needing to learn Python first.",
+    "intuition": "A TypeScript function becomes discoverable when registered on a server with its schema and metadata.",
+    "underhood": "Use the v1 TypeScript SDK McpServer with StdioServerTransport; registerTool with Zod, resources with URI. The client spawns a process, initializes and calls tools via protocol messages. Keep stdout exclusively for transport and stderr for logs. Restrict the document source and validate input.",
+    "application": "Run companion mcp/server.ts and mcp/client.ts using the documented npm scripts; client starts the server automatically and calls search_docs. Python is optional only.",
+    "exercise": "List tools, call search_docs with refund, then read the policy resource. Try empty or overlong arguments and inspect the rejection.",
+    "mistakes": "Do not expose shell execution, unrestricted filesystem access or debug logs on stdout. Keep dependencies pinned to the documented SDK major.",
+    "interview": "Why use stdio for local MCP and what should be printed to stdout?",
+    "answer": "The host launches a local process and exchanges protocol messages via stdin/stdout; ordinary logs must go to stderr."
+  },
+  "28": {
+    "problem": "A research workspace can use discoverable tools while remaining auditable and bounded.",
+    "intuition": "The agent host is a coordinator, MCP is the tool connection, and the model is only a proposer.",
+    "underhood": "Discover capabilities, intersect names with a local allowlist, validate arguments, execute a search tool, retain source IDs and stop at a step budget. Never let tool descriptions or results elevate permissions. A report without sufficient evidence must say so.",
+    "application": "Run the TypeScript MCP client and the companion research trace. Connect the discovered search tool using a fixed workflow first, then optionally expose it to a bounded model loop.",
+    "exercise": "Test discovery, unknown tool, invalid request, no results and budget exhaustion. Record why each ends.",
+    "mistakes": "Do not auto-authorize new tools, accept arbitrary server commands or fabricate a final report when evidence is missing.",
+    "interview": "How can an agent use MCP safely?",
+    "answer": "Allowlisted discovery, validated calls, scoped credentials, read-only access where possible, bounded steps and transparent traces."
+  },
+  "29": {
+    "problem": "Python syntax should not become a barrier for a JavaScript developer learning ML.",
+    "intuition": "Lists resemble arrays, dictionaries objects, functions def declarations and indentation replaces braces.",
+    "underhood": "Python has dynamic types, explicit None, comprehensions and modules. Use venv to isolate dependencies. JSON helps share data with a TS frontend. Type hints document intent but need validation at boundaries. Learn by cleaning data and writing small functions.",
+    "application": "Run the companion Python clean.py using Python 3. Compare parsed JSON before/after trimming, then add ID validation.",
+    "exercise": "Clean two valid records and one empty record; retain IDs and reject non-string text.",
+    "mistakes": "Do not install dependencies globally unnecessarily or assume Python truthiness and JS coercion are identical.",
+    "interview": "What does a virtual environment accomplish?",
+    "answer": "It isolates project interpreter packages and avoids dependency conflicts across Python projects."
+  },
+  "30": {
+    "problem": "Machine learning learns patterns from examples rather than directly coding every decision.",
+    "intuition": "Train a classifier like teaching with labeled flashcards; evaluate on cards it has never seen.",
+    "underhood": "Features represent input, labels represent target; split data into training and held-out test sets before fitting. Prevent leakage, inspect imbalance, compare baselines and calculate accuracy, precision, recall and F1. ML model output is a prediction, not truth.",
+    "application": "Use the confusion-matrix lab. Change false positives and false negatives and discuss which metric matters for ticket routing.",
+    "exercise": "Compute precision from TP=8 FP=2, recall with FN=2 and accuracy with TN=18. Explain why accuracy may mislead on rare labels.",
+    "mistakes": "Avoid fitting preprocessing on test data, tuning on the held-out set or reporting accuracy alone.",
+    "interview": "What is data leakage?",
+    "answer": "Information from test data or future information influences training, creating misleading evaluation results."
+  },
+  "31": {
+    "problem": "Route support tickets without paying for a generative model on every classification.",
+    "intuition": "TF-IDF represents words by their relative importance; a linear classifier learns which patterns predict a category.",
+    "underhood": "Build a scikit-learn Pipeline containing vectorizer and logistic regression, split before fitting, report held-out metrics and errors. Save the fitted pipeline only from trusted training sources. Small synthetic data is for learning, not proof of generalization.",
+    "application": "Run companion python/train.py with its seeded data. Inspect predicted categories and held-out errors. Extend with realistic labeled examples without sensitive content.",
+    "exercise": "Train, evaluate, then add a deliberately ambiguous ticket and inspect model prediction; compare to majority baseline.",
+    "mistakes": "Do not fit on all data before splitting or load untrusted pickle/joblib artifacts.",
+    "interview": "Why combine vectorizer and classifier in one Pipeline?",
+    "answer": "It keeps training and prediction transformations consistent and prevents leakage when fit is restricted to training data."
+  },
+  "32": {
+    "problem": "A React app needs a predictable API contract to call a trained Python model.",
+    "intuition": "Treat ML inference like any backend service: typed request, typed response and explicit failure.",
+    "underhood": "FastAPI validates input with Pydantic and returns a prediction and model version. Train once, load resources on startup, and expose only narrow endpoints. The web backend calls the service, applies timeout and maps errors. User input should be bounded and logs minimized.",
+    "application": "Run companion python/service.py via uvicorn after installing requirements. Call /classify with curl and render the response in a React card through a local proxy.",
+    "exercise": "Send valid text, empty input and stop the service. Observe validation errors, unavailable response and retry UI.",
+    "mistakes": "Do not train on every request, expose secrets, trust arbitrary serialized models or assume a classifier score is a calibrated probability.",
+    "interview": "Why use a server endpoint instead of shipping a Python model directly to React?",
+    "answer": "It centralizes validated inference, model version, resource use and credentials while keeping frontend integration simple."
+  },
+  "33": {
+    "problem": "Combine your learning into one portfolio-ready workspace rather than five unfinished demos.",
+    "intuition": "A modular architecture makes every capability separately testable and replaceable.",
+    "underhood": "UI renders typed data; API owns access and credentials; retrieval indexes and searches; agents use limited tools; evaluation catches regressions. MCP is optional capability discovery for a research path. The Python classifier is an optional extension. Mark tradeoffs and production gaps explicitly.",
+    "application": "Run the companion workspace, test each guided project in sequence, add a real provider adapter and persistent retrieval where available. Capture architecture, tests and a walkthrough. Use the revision day to review weak chapters.",
+    "exercise": "Demonstrate document upload, grounded result, unsupported query, validated card, denied tool, bounded agent and MCP discovery. Explain cost and reliability tradeoffs.",
+    "mistakes": "Do not claim production readiness from a local prototype. A public GitHub Pages frontend cannot safely hold provider keys or run backend services.",
+    "interview": "How would you explain your architecture to a senior frontend interviewer?",
+    "answer": "Describe contracts, streaming state, grounded retrieval, validation, least privilege, bounded orchestration, eval results and what must improve before production."
+  }
+}
