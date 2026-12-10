@@ -3,3 +3,21 @@
 
 .chapter-outline{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0;padding:12px;border:1px solid var(--border,#d5d9d6);border-radius:9px}.chapter-outline a{font-size:12px;padding:5px 9px;text-decoration:none;border:1px solid currentColor;border-radius:5px;opacity:.8}.chapter-outline a:hover{opacity:1}
 .story-beat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:125px;gap:15px;text-align:center}.story-beat>span{letter-spacing:.18em;color:#89d4ba;font-size:12px}.beat-nodes{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}.beat-nodes b{animation:appear .65s both;padding:12px 16px;border:1px solid #517986;border-radius:8px;background:#253d47;color:#eee}.stage-caption{max-width:680px;margin:auto;line-height:1.5}.stage{min-height:320px!important}.stage-title{letter-spacing:-.02em}.playground{margin-top:18px}.playground textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;min-height:210px;white-space:pre;tab-size:2;resize:vertical}.playground pre{white-space:pre-wrap;overflow-wrap:anywhere}.project-guide{padding:20px;border:1px solid var(--border,#b6c5bb);border-radius:12px}.project-step{border-top:1px solid var(--border,#b6c5bb);padding:8px 0}.project-step h4{margin-bottom:5px}.expected{font-size:14px;opacity:.85}.download-link{display:inline-block;padding:10px 15px;background:#1e5e4b;color:#fff!important;text-decoration:none;border-radius:6px;margin:8px 0}.result{overflow-wrap:anywhere}.lesson-top .eyebrow{max-width:80%}.day-num{min-width:30px;font-size:10px}article h2{scroll-margin-top:85px}@media(prefers-reduced-motion:reduce){.beat-nodes b,.motion-node,.flow-line,.appear{animation:none!important}}
+
+/* Tutorial-first reading layout: preserve the app shell and learner state. */
+.lesson-context,.course-story,.next-concept{border:1px solid var(--border,#b6c5bb);border-left:4px solid #27926f;padding:16px 20px;margin:22px 0;border-radius:7px}
+.lesson-context p,.next-concept p{margin:8px 0 0}
+.lesson-context .text-link{padding:0;border:0;background:none;color:inherit;text-decoration:underline;font:inherit;display:inline;cursor:pointer}
+.chapter-outline{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.chapter-outline::before{content:"ON THIS PAGE";font-size:11px;font-weight:700;letter-spacing:.10em;opacity:.72;padding:5px 9px}
+.chapter-outline a{border:0;padding:5px 9px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.tutorial-prose{max-width:76ch}
+.tutorial-prose .tutorial-section{margin-top:30px}
+.tutorial-prose p{line-height:1.87;font-size:17px;margin:12px 0;max-width:76ch;overflow-wrap:anywhere}
+.tutorial-prose h2{line-height:1.35;font-size:clamp(21px,3vw,27px);margin-top:32px;margin-bottom:12px}
+.reference-details{border:1px solid var(--border,#b6c5bb);border-radius:8px;padding:14px;margin:14px 0}
+.reference-details summary{cursor:pointer;font-weight:650}
+.reference-details .code{margin:14px 0 0}
+.next-concept h2{margin:8px 0 10px}.next-concept button{margin-top:14px}.course-story h2{margin:8px 0}
+.course-story li{margin:6px 0}.course-story p{line-height:1.7}
+@media(max-width:600px){.tutorial-prose p{font-size:16px;line-height:1.8}.lesson-context,.course-story,.next-concept{padding:14px}.chapter-outline a{font-size:14px}}
