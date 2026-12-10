@@ -36,7 +36,7 @@
           },
           {
             "type": "paragraph",
-            "text": "But it cannot magically know our company's private, current policy. It can produce a plausible answer that is wrong. We will solve that problem in Chapter 10, without assuming you know how that works today."
+            "text": "But it cannot magically know our company’s private, current policy. A model can produce a confident-sounding but false or unsupported answer. We call this a **hallucination**. Fluent writing is not proof of knowledge. Chapter 10 teaches how to supply evidence instead of relying on the model’s learned patterns."
           }
         ]
       },
@@ -66,11 +66,20 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Imagine the model receives *“A cup of”*. It might estimate tea with probability .6, coffee .3 and water .1. These numbers are invented for teaching; the real model predicts over a much larger vocabulary. **Temperature** changes how strongly it favors likely choices. Low temperature generally favors likely tokens; a higher value can produce more variation."
+            "text": "A model estimates how likely each possible next token is. In this invented example, after “A cup of”, tea has probability 0.6, coffee 0.3 and water 0.1. **Temperature** adjusts how strongly the model favors likely choices."
+          },
+          {
+            "type": "ul",
+            "items": [
+              "**0 (greedy in our toy):** always choose the most likely option. This is repeatable for the toy, not a guarantee of real-model determinism or truth.",
+              "**0.2–0.5:** favor high-probability choices; useful when consistent wording matters.",
+              "**Around 0.7–1:** more variety; 1 leaves the original toy distribution unchanged.",
+              "**Above 1 (e.g. 1.5–2):** flatter probabilities and more surprising choices, possibly less coherent. Actual supported settings and defaults depend on the provider and model."
+            ]
           },
           {
             "type": "paragraph",
-            "text": "In the playground below, change the temperature and observe the distribution. No actual AI is called; you are experimenting with the idea that drives text generation."
+            "text": "Use the one interactive next-token lab to compare 0, 0.7 and 1.5. Ten trials show variation, not a precise statistical estimate. Temperature never verifies a fact or adds missing information."
           }
         ]
       },
@@ -172,6 +181,10 @@
           {
             "type": "paragraph",
             "text": "A **few-shot example** means including one or two examples of good input and output. It is like showing a new teammate an expected result. It differs from a **schema**, which we learn in Chapter 5: a schema actually checks the format of received data."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Try an actual model (optional):** Use the real-model practice panel below the lab. Compare the same two prompts in Google AI Studio or your existing chat service. Only use the fictional leave policy; do not upload real employee information. The built-in message lab is still a simulation."
           }
         ]
       },
@@ -247,6 +260,10 @@
           {
             "type": "paragraph",
             "text": "For an optional live model, follow the companion README: install dependencies, create your local `.env` from `.env.example` and configure a valid provider key and available model. Never put credentials into the public course or commit them. Start in mock mode until your UI works."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Optional live setup:** Open the provider setup panel for the exact steps, links and sample model ID. Keep the key in the companion backend’s .env file; do not use a VITE_ variable. Mock mode is sufficient if you cannot access a provider."
           }
         ]
       },
@@ -345,6 +362,10 @@
             "type": "callout",
             "tone": "remember",
             "text": "A network chunk is not necessarily a token. Treat **streaming, completed, error and cancelled** as distinct states."
+          },
+          {
+            "type": "paragraph",
+            "text": "**React SDK alternative:** After building the raw stream once, try the companion’s SDK chat at /sdk-chat.html. The useChat hook from @ai-sdk/react manages messages, streaming status, sending and stopping. Your input state stays in React. TextStreamChatTransport tells it that /api/sdk-chat returns plain text; it is not compatible with the JSON /api/chat route. Inspect messages in Network: each has an ID, role and text parts."
           }
         ]
       }
@@ -396,6 +417,10 @@
           {
             "type": "paragraph",
             "text": "There are two distinct failures: **invalid JSON**, such as a missing closing brace, and valid JSON with invalid content, such as a string where we expect a number. Check both. A schema that only permits metric cards prevents unexpected component types from being treated as valid data."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Ask for JSON in two ways.** A prompt like “Return only JSON with label and numeric value” may still return malformed JSON or a number as a string. With AI SDK 6, specify Output.object with a Zod schema in the model call. The SDK returns a validated object or throws. This is still not a factual guarantee; your app must validate the business meaning as well."
           }
         ]
       },
@@ -934,6 +959,10 @@
           {
             "type": "paragraph",
             "text": "A vector produced by model A cannot generally be compared with one from unrelated model B, even if the lengths match. We generate all stored chunk vectors and query vectors with **compatible settings**, and store the model version and dimensions. Changing model may require rebuilding the index."
+          },
+          {
+            "type": "paragraph",
+            "text": "A **toy vocabulary** is a fixed list of three words: [refund, payment, travel]. Count occurrences in that exact order. “refund payment” becomes [1, 1, 0], “payment travel” becomes [0, 1, 1], and “money back” becomes [0, 0, 0]. This shows why word counts miss synonyms. The hand-drawn 2D embedding lab is another teaching illustration, not a trained embedding model."
           }
         ]
       },
@@ -1073,12 +1102,16 @@
           },
           {
             "type": "paragraph",
-            "text": "The legacy search lab uses word-count vectors, not learned semantics. Compare it with the illustrative embeddings from Chapter 13; this distinction matters."
+            "text": "The retrieval comparison lab uses two lexical baselines (word matching), not learned vectors. Compare its results with the illustrative embedding lab from Chapter 13."
           },
           {
             "type": "callout",
             "tone": "remember",
             "text": "Semantic search and keyword search solve different problems. Combine and evaluate them when appropriate."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Reciprocal rank fusion (RRF):** assign each item 1 / (k + rank) for each result list, then add its contributions. Rank starts at 1; absent items contribute zero. The common example k = 60 smooths the influence of early ranks. It is a tunable constant, not a similarity threshold or magic number. Try k = 1 versus 60; smaller k rewards top positions more strongly."
           }
         ]
       }
@@ -1178,6 +1211,10 @@
           {
             "type": "paragraph",
             "text": "The application can render each citation as a button that opens the original page. Use trusted metadata from our database for the page link rather than trusting a URL generated by the model. If a passage does not support the answer, show uncertainty or fail the validation path."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Run a real grounded model call (optional):** Configure live mode from Chapter 3. In milestone 4, ask “annual leave”, inspect the retrieved passages, and compare the answer with P1. The backend calls the provider with those passages and a structured output schema. If no evidence exists, it returns the abstention without calling the provider. The local mock quotes evidence; that is not generated text."
           }
         ]
       },
@@ -1349,7 +1386,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Imagine the model drafts an email to HR. The user approves *“Send draft A to HR”*. If the agent changes the body or recipient to draft B after that approval, the earlier permission no longer matches. A simple `approved=true` flag cannot safely record what the user accepted."
+            "text": "Imagine the model drafts an email to HR. The user approves *“Send draft A to HR”*. If the model changes the body or recipient to draft B after that approval, the earlier permission no longer matches. A simple `approved=true` flag cannot safely record what the user accepted."
           }
         ]
       },
@@ -1368,6 +1405,18 @@
           {
             "type": "paragraph",
             "text": "An **idempotency key** identifies one intended operation so a retry does not execute it twice. Store the outcome before responding where possible. This is important for handling timeouts. For the sample app, keep the actual research tools read-only; this chapter's write examples are simulations."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Privacy before the request:** Do not send whole employee records when a policy excerpt is enough. Remove names, email addresses, account IDs and other unnecessary personal data. Never send passwords, API keys or private documents to a provider without appropriate authorization and an approved data-handling policy. Check the provider’s retention and training settings; do not assume that API and consumer-chat data handling are the same."
+          },
+          {
+            "type": "ul",
+            "items": [
+              "**Before sending:** authenticate the caller, filter permitted documents, redact unnecessary personal information.",
+              "**During processing:** use minimal context and restrict access to credentials and tools.",
+              "**Afterwards:** avoid logging raw prompts or documents; restrict access to logs, define retention and deletion, and show a clear notice to users."
+            ]
           }
         ]
       },
@@ -1931,7 +1980,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Start by running the companion's existing local prototype and tests. The sample browser UI and in-memory keyword retrieval are **starter implementations**, not a finished production React/pgvector product. Follow the guided milestones to replace each layer. Real PDF extraction, durable vector storage and **authenticated hosting** require additional implementation and configuration."
+            "text": "Start with the companion’s staged React prototype and tests. PDF extraction, in-memory lexical retrieval, and mock tools work locally. Durable vector storage, authenticated hosting and deployed live model integration remain separate extensions. Compare the completed milestones and explain what still needs production work."
           }
         ]
       },
@@ -1945,11 +1994,11 @@
         ]
       },
       {
-        "title": "What comes after day 29?",
+        "title": "What comes after the core course?",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Use day 30 to revise weak topics, rerun the tests and practice explaining the architecture. You can then take the optional Python & ML track for a support-ticket classifier. It does not block the core AI frontend path."
+            "text": "After Core chapter 29, reserve a separate revision session for weak topics, tests and architecture explanations. Then take the optional Python & ML track (Optional 1–4) if useful. It is not required for the core AI frontend path."
           },
           {
             "type": "callout",

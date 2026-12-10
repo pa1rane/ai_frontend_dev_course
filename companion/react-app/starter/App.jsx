@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {request} from '../src/api.js';
 
-// Copy into src/App.jsx and render it in main.jsx with createRoot.
+// Open /starter.html at the Vite URL; edit this file directly. Compare /solution.html when finished.
 // Milestone 1: implement the request and loading/error states before adding other features.
 export default function Starter(){
  const [question,setQuestion]=useState('');

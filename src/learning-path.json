@@ -2,11 +2,11 @@
   "1": {
     "prerequisite": "React components and ordinary REST requests",
     "objective": "Distinguish the interface, backend, provider and model.",
-    "mechanism": "An ordinary search uses rules written by you. A text model learns statistical patterns during training, then uses those parameters during inference. A tokenizer maps pieces of text to integer IDs; a transformer processes those IDs in context and predicts a distribution for the next one. Attention lets earlier tokens influence the prediction; it is not a database lookup. One sampled token is appended and the cycle repeats until a stop condition.",
+    "mechanism": "A search function follows rules you wrote. A language model learns patterns from many examples. When you send text, it splits it into tokens (small text pieces), gives each token a number for internal processing, and estimates which token should come next. It chooses one, adds it to the text, then repeats. Context is the information supplied for this request. A likely continuation is not necessarily a true fact.",
     "steps": [
-      "Open the token lab; set temperature to 0 and compare the distribution.",
-      "Set 1.5, predict the effect, then sample 10 times. Repeat; the results may differ.",
-      "In your notes draw React → backend → provider. Explain why a plausible completion can be wrong."
+      "Use the token lab: sample at 0, then at 0.7 and 1.5; note the variation.",
+      "Try the optional real-model prompt below the lab; compare the answer with a fact you already know.",
+      "Explain in your notes what happens in React, the backend and the model. Define hallucination and why temperature cannot prevent it."
     ],
     "expected": "At 0, Paris is chosen every time in this toy sampler; higher temperature makes the smaller probabilities more visible.",
     "debug": "Temperature is not a fact-checker, and actual vocabularies and token splits depend on the model.",
@@ -22,19 +22,19 @@
     },
     "time": {
       "read": 15,
-      "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "experiment": 15,
+      "build": 10,
+      "review": 10
     }
   },
   "2": {
     "prerequisite": "Chapter 1: tokens and inference",
     "objective": "Construct a request with roles and useful conversation history.",
-    "mechanism": "The model has no hidden access to your React state. On each request the backend serializes trusted instructions plus selected previous messages. A follow-up such as “Does it carry forward?” needs the earlier topic. Examples steer output; schema checks happen after output. Do not promote ordinary user text into developer instructions.",
+    "mechanism": "The model has no hidden access to your React state. The backend sends trusted instructions and useful earlier messages with each request. A follow-up such as “Does it carry forward?” needs the earlier topic. Examples guide the answer, but the application must check its format and permissions separately.",
     "steps": [
-      "Open the message builder and include the earlier assistant reply.",
-      "Remove that reply and inspect the changed payload. Restore it and try an instruction that specifies short answers.",
-      "In the companion starter, track an array of messages with role and content; send only recent history."
+      "Build the message list in the interactive lab, including the previous assistant reply.",
+      "Use the optional real-model practice: compare the vague and specific prompts using the same fictional policy. Ask the follow-up in a new chat, then in the existing chat.",
+      "Explain the difference between a trusted instruction, user text and previous assistant text. No local installation is needed yet."
     ],
     "expected": "The JSON contains system, user, assistant and follow-up in order, and history changes the context.",
     "debug": "A prompt is not an access-control rule. The browser must never choose trusted system instructions.",
@@ -50,9 +50,9 @@
     },
     "time": {
       "read": 15,
-      "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "experiment": 15,
+      "build": 15,
+      "review": 10
     }
   },
   "3": {
@@ -78,10 +78,10 @@
       "feedback": "The browser sees only the server endpoint."
     },
     "time": {
-      "read": 15,
-      "experiment": 20,
-      "build": 90,
-      "independent": 30
+      "read": 20,
+      "experiment": 15,
+      "build": 50,
+      "review": 15
     }
   },
   "4": {
@@ -89,10 +89,9 @@
     "objective": "Build cancellable streaming with partial text.",
     "mechanism": "HTTP response bytes arrive in chunks; TextDecoderStream handles UTF-8 boundaries. The frontend appends text to one assistant message, while a separate status distinguishes submitted, streaming, completed, cancelled and error. A chunk is not necessarily a token. AbortController cancels fetch; the backend should cancel upstream work.",
     "steps": [
-      "In the workspace choose milestone 2 and ask a question.",
-      "Open react-app/src/api.js; compare request() and stream(). Identify reader.read(), decoding and onText.",
-      "In main.jsx trace chat(), the AbortController and partial state. Stop midway, retry, then finish normally.",
-      "Use the stream sandbox to simulate disconnection and preserve incomplete text."
+      "Experiment with normal, failed and cancelled streaming in the lab.",
+      "Run milestone 2; stop a response and retry with a fresh controller. Ask a follow-up and inspect the history in the request.",
+      "Open /sdk-chat.html in the local Vite app and compare the useChat hook with the hand-written stream. Both use the same backend in mock mode."
     ],
     "expected": "Stop shows cancelled; partial text remains visible. Retry begins a fresh request.",
     "debug": "Do not reuse an aborted controller or label a disconnected partial answer complete.",
@@ -107,10 +106,10 @@
       "feedback": "A request-local controller and stable message identity preserve state."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
       "build": 45,
-      "independent": 30
+      "review": 15
     }
   },
   "5": {
@@ -118,9 +117,9 @@
     "objective": "Separate syntactic JSON from validated data.",
     "mechanism": "JSON parsing accepts a string such as value:'12' only when written as valid JSON; the type rule still rejects it. A schema describes shape and allowed values; runtime validation executes on unknown network data. Zod defaults may strip extra keys, so use strict schemas when extras must fail.",
     "steps": [
-      "Use the schema lab: choose a valid metric, string value and unknown field.",
-      "Open react-app/src/contracts.js and read cardType(). Add a bounded field rule.",
-      "Run npm test from workspace root; write an extra-field negative test next to the core card tests."
+      "Use the schema lab to compare valid JSON, a string value and an unknown type.",
+      "In milestone 3, use the structured-output request with “12 open tickets”; inspect the object and rendered metric. Mock mode is deterministic; live mode calls Output.object.",
+      "Try a malformed payload in the lab; explain why a model prompt alone cannot enforce the output shape."
     ],
     "expected": "The same invalid value and unknown field are rejected in the lab and local validator.",
     "debug": "A valid shape does not establish a true number or permission.",
@@ -135,10 +134,10 @@
       "feedback": "Parsing and runtime validation are separate."
     },
     "time": {
-      "read": 15,
-      "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "read": 20,
+      "experiment": 15,
+      "build": 35,
+      "review": 10
     }
   },
   "6": {
@@ -164,9 +163,9 @@
     },
     "time": {
       "read": 15,
-      "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "experiment": 15,
+      "build": 40,
+      "review": 10
     }
   },
   "7": {
@@ -191,10 +190,10 @@
       "feedback": "The server has trustworthy identity and resource data."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
       "build": 45,
-      "independent": 30
+      "review": 15
     }
   },
   "8": {
@@ -202,9 +201,9 @@
     "objective": "Connect a live provider optionally, with bounded calls.",
     "mechanism": "The SDK maps messages and tool descriptions to provider-specific requests. A tool handler runs in your process, not inside the model. A model can then receive the observation and decide to finish or call again; a stop limit prevents runaway loops. Live responses may vary.",
     "steps": [
-      "Use milestone 3 in mock mode first; inspect the tool trace.",
-      "Read server.mjs /api/assistant: identify inputSchema, execute and stopWhen.",
-      "Optional: follow README live setup; ask for ORD-101, inspect toolCalls; if the model chooses not to invoke the tool, inspect the prompt."
+      "Run milestone 3 in mock mode; try ORD-101 and ORD-999. Inspect the tool proposal and server result.",
+      "Read companion/server.mjs and core.mjs: inputSchema checks ID shape; getOrder checks ownership using the server identity.",
+      "Optionally enable live mode and repeat; model choices vary, but the unauthorized lookup must never reveal the other order."
     ],
     "expected": "Mock trace is deterministic. Live tool selection is provider-dependent; invalid access is never allowed.",
     "debug": "Keep step, token and timeout limits. Never promise a tool call simply because a model was asked.",
@@ -219,10 +218,10 @@
       "feedback": "Repeated generation can cost time and money."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 50,
+      "review": 15
     }
   },
   "9": {
@@ -248,10 +247,10 @@
       "feedback": "A fixed response isolates frontend and API bugs."
     },
     "time": {
-      "read": 20,
+      "read": 15,
       "experiment": 20,
-      "build": 90,
-      "independent": 75
+      "build": 100,
+      "review": 20
     }
   },
   "10": {
@@ -276,10 +275,10 @@
       "feedback": "Stored knowledge can change without retraining."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 25,
+      "review": 15
     }
   },
   "11": {
@@ -304,10 +303,10 @@
       "feedback": "Extraction cannot recover image-only text without OCR."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 90,
-      "independent": 30
+      "build": 45,
+      "review": 15
     }
   },
   "12": {
@@ -334,8 +333,8 @@
     "time": {
       "read": 15,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 35,
+      "review": 10
     }
   },
   "13": {
@@ -343,9 +342,9 @@
     "objective": "Distinguish counts from learned numeric representations.",
     "mechanism": "A count vector has a named vocabulary coordinate: refund, payment, travel. A learned embedding is produced by a trained network and its coordinates generally are not human-labeled topics. The training objective makes related inputs useful neighbors; high-dimensional vectors can be compared mathematically. A text generation model and an embedding model are usually different endpoints.",
     "steps": [
-      "Use the embedding neighborhood demo: compare refund, money back and hotel.",
-      "Compare count vectors [1,1,0] and [0,1,1] against money back [0,0,0]. Explain the failure.",
-      "Optional: set EMBEDDING_MODEL in server .env and run node --env-file=.env embeddings.mjs after npm install; inspect dimensions."
+      "For vocabulary [refund, payment, travel], count words in “refund payment”, “payment travel”, and “money back”; write the three vectors.",
+      "Use the embedding-neighborhood lab and compare the manually seeded “refund” and “money back” vectors.",
+      "Optional: run embeddings.mjs with an authorized provider and compare real vector dimensions. Never mix vectors from different models."
     ],
     "expected": "Seeded vectors illustrate semantic neighborhoods; actual provider vectors have model-specific dimensions.",
     "debug": "Do not mix incompatible model versions or claim toy coordinates are model outputs.",
@@ -360,10 +359,10 @@
       "feedback": "Embedding coordinates represent learned features, not encrypted text."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 30,
+      "review": 15
     }
   },
   "14": {
@@ -388,10 +387,10 @@
       "feedback": "Their dot product is zero."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 25,
+      "review": 15
     }
   },
   "15": {
@@ -416,10 +415,10 @@
       "feedback": "Nearest and relevant are different."
     },
     "time": {
-      "read": 15,
+      "read": 25,
       "experiment": 20,
       "build": 45,
-      "independent": 30
+      "review": 15
     }
   },
   "16": {
@@ -444,10 +443,10 @@
       "feedback": "Metadata enforces resource ownership."
     },
     "time": {
-      "read": 15,
+      "read": 25,
       "experiment": 20,
-      "build": 90,
-      "independent": 30
+      "build": 65,
+      "review": 15
     }
   },
   "17": {
@@ -455,9 +454,9 @@
     "objective": "Separate citation validity from claim support.",
     "mechanism": "The backend labels retrieved evidence with source IDs and asks the model to ground claims. A valid ID is merely a pointer; the evidence must support the claim independently. An answer can still hallucinate a number despite a real citation.",
     "steps": [
-      "Milestone 4: ask annual leave, then an unsupported question.",
-      "Click the citation and compare its claim with the source page.",
-      "Edit the citation verification experiment to use P99 and then a false claim with a real ID. Add a test for contradictory abstention."
+      "In milestone 4, ask “annual leave” and an unsupported question. Open the citation and compare the claim with its source.",
+      "Inspect companion/grounded.mjs and the implementation reference: question and retrieved passages enter generateText with Output.object; IDs are verified afterwards.",
+      "Optionally repeat in live mode. Try an invented citation ID in the lab and distinguish invalid IDs from an unsupported claim."
     ],
     "expected": "The invalid ID fails; the real ID with a false claim still needs human or evaluation review.",
     "debug": "Never use a model-generated URL as trusted provenance.",
@@ -472,10 +471,10 @@
       "feedback": "A valid pointer does not prove its contents."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 50,
+      "review": 15
     }
   },
   "18": {
@@ -502,9 +501,9 @@
     },
     "time": {
       "read": 20,
-      "experiment": 20,
-      "build": 90,
-      "independent": 75
+      "experiment": 25,
+      "build": 120,
+      "review": 20
     }
   },
   "19": {
@@ -529,20 +528,20 @@
       "feedback": "Permissions are server-side rules."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 40,
+      "review": 15
     }
   },
   "20": {
     "prerequisite": "Chapter 19: untrusted outputs",
     "objective": "Bind approval to exact actions; avoid unsafe output.",
-    "mechanism": "Rendering external text safely differs from executing side effects. For approval, save user, exact arguments, expiry and action ID; recheck before execution and record results so retries cannot duplicate a write. Rejection and changed proposals must stop.",
+    "mechanism": "Treat model output as untrusted data: show safe text rather than executing it. Minimize data before sending requests, redact personal details from logs, and apply retention and access controls. For an action, store the caller, exact arguments, expiry and action ID; check again before executing and prevent duplicate writes.",
     "steps": [
-      "Use approval simulator: approve draft A and request draft B.",
-      "Try matching arguments, then expired and used approval.",
-      "Draw an exact-confirmation UI for address change; keep all writes simulated."
+      "Use the approval simulator: compare draft A with draft B, expired approval and a repeat submission.",
+      "Inspect a fictional record containing a name, email and policy; decide which fields are needed to answer and redact the others.",
+      "Sketch an exact-confirmation UI and identify which logs must not include personal data. Keep all writes simulated."
     ],
     "expected": "Only matching, unexpired, unused approval passes.",
     "debug": "Do not render generated HTML or assume a past approval covers a new request.",
@@ -557,10 +556,10 @@
       "feedback": "Approval covers the exact action."
     },
     "time": {
-      "read": 15,
+      "read": 25,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 50,
+      "review": 15
     }
   },
   "21": {
@@ -585,10 +584,10 @@
       "feedback": "One of two expected sources is present."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
       "build": 45,
-      "independent": 30
+      "review": 15
     }
   },
   "22": {
@@ -615,8 +614,8 @@
     "time": {
       "read": 20,
       "experiment": 20,
-      "build": 90,
-      "independent": 75
+      "build": 50,
+      "review": 15
     }
   },
   "23": {
@@ -641,10 +640,10 @@
       "feedback": "Deterministic logic is easier to test and cheaper."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 40,
+      "review": 15
     }
   },
   "24": {
@@ -669,10 +668,10 @@
       "feedback": "Denial is not a transient failure."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
       "build": 45,
-      "independent": 30
+      "review": 15
     }
   },
   "25": {
@@ -697,10 +696,10 @@
       "feedback": "The user must inspect the actual action before it occurs."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
       "build": 45,
-      "independent": 30
+      "review": 15
     }
   },
   "26": {
@@ -725,10 +724,10 @@
       "feedback": "MCP connects applications to tools and context."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 45,
-      "independent": 30
+      "build": 50,
+      "review": 15
     }
   },
   "27": {
@@ -753,10 +752,10 @@
       "feedback": "Stdout is reserved for the protocol."
     },
     "time": {
-      "read": 15,
+      "read": 20,
       "experiment": 20,
-      "build": 90,
-      "independent": 30
+      "build": 60,
+      "review": 15
     }
   },
   "28": {
@@ -783,12 +782,12 @@
     "time": {
       "read": 20,
       "experiment": 20,
-      "build": 90,
-      "independent": 75
+      "build": 60,
+      "review": 15
     }
   },
   "29": {
-    "prerequisite": "Optional: JavaScript arrays and functions",
+    "prerequisite": "Core 29: capstone; JavaScript fundamentals",
     "objective": "Translate a familiar data transformation into Python.",
     "mechanism": "A Python list resembles an array and a dict resembles an object. A list comprehension maps/filter records; indentation marks blocks and None represents absence. A venv isolates package versions. Type hints are not runtime data validation.",
     "steps": [
@@ -809,14 +808,14 @@
       "feedback": "The core path uses TypeScript/JavaScript APIs."
     },
     "time": {
-      "read": 15,
-      "experiment": 20,
+      "read": 25,
+      "experiment": 25,
       "build": 45,
-      "independent": 30
+      "review": 15
     }
   },
   "30": {
-    "prerequisite": "Optional: numeric arrays",
+    "prerequisite": "Optional 1: Python basics",
     "objective": "Understand training, testing and binary metrics.",
     "mechanism": "Supervised learning learns from labeled examples. Feature extraction represents inputs; the label is the intended category. Hold out data before fitting to measure generalization. Precision penalizes false positives; recall penalizes missed positives.",
     "steps": [
@@ -837,14 +836,14 @@
       "feedback": "Testing must measure generalization."
     },
     "time": {
-      "read": 15,
-      "experiment": 20,
+      "read": 25,
+      "experiment": 25,
       "build": 45,
-      "independent": 30
+      "review": 15
     }
   },
   "31": {
-    "prerequisite": "Optional: chapter 30 and Python venv",
+    "prerequisite": "Optional 2: classification concepts and Python virtual environment",
     "objective": "Train and evaluate a small classifier.",
     "mechanism": "TF-IDF gives uncommon informative terms higher weight and common terms lower weight; logistic regression learns weights for category prediction. Pipeline fits both steps on training examples only and applies the same transformation to future data.",
     "steps": [
@@ -865,14 +864,14 @@
       "feedback": "The same learned transformation applies to training and inference."
     },
     "time": {
-      "read": 15,
-      "experiment": 20,
-      "build": 90,
-      "independent": 30
+      "read": 25,
+      "experiment": 25,
+      "build": 60,
+      "review": 15
     }
   },
   "32": {
-    "prerequisite": "Optional: chapter 31 and HTTP",
+    "prerequisite": "Optional 3: trained classifier and HTTP",
     "objective": "Use a separately served Python model from React.",
     "mechanism": "Training happens offline. FastAPI loads the fitted model at startup and validates incoming text; inference returns a structured label. React should talk to a trusted backend proxy, validate the response and show timeout/error states.",
     "steps": [
@@ -893,10 +892,10 @@
       "feedback": "Reuse fitted weights for inference."
     },
     "time": {
-      "read": 15,
-      "experiment": 20,
-      "build": 90,
-      "independent": 30
+      "read": 25,
+      "experiment": 25,
+      "build": 60,
+      "review": 15
     }
   },
   "33": {
@@ -922,10 +921,10 @@
       "feedback": "Production reliability requires much more than a fluent response."
     },
     "time": {
-      "read": 20,
-      "experiment": 20,
-      "build": 90,
-      "independent": 75
+      "read": 25,
+      "experiment": 25,
+      "build": 150,
+      "review": 30
     }
   }
 }
