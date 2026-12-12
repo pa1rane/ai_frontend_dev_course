@@ -20,6 +20,67 @@
               "**Product:** A complete application built around the model, such as a chat website.",
               "**Training** teaches the model patterns from examples; **inference** applies a trained model to new input. Our core course focuses on inference and building applications, not training an LLM."
             ]
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Where the LLM fits",
+            "nodes": [
+              {
+                "label": "Artificial intelligence (AI)",
+                "children": [
+                  {
+                    "label": "Large language model (LLM)",
+                    "relation": "includes this kind of AI model"
+                  }
+                ]
+              },
+              {
+                "label": "AI product (employee support app)",
+                "children": [
+                  {
+                    "label": "React frontend",
+                    "relation": "contains"
+                  },
+                  {
+                    "label": "Application backend",
+                    "relation": "contains",
+                    "children": [
+                      {
+                        "label": "Model provider",
+                        "relation": "calls",
+                        "children": [
+                          {
+                            "label": "LLM",
+                            "relation": "runs or serves"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "These are two different relationships: an LLM is a kind of AI model; the product uses one as a service. A provider is not inside the model."
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "Training vs inference",
+            "nodes": [
+              {
+                "label": "Training examples"
+              },
+              {
+                "label": "Trained model",
+                "relation": "training learns patterns"
+              },
+              {
+                "label": "Generated response",
+                "relation": "inference uses it with new input"
+              }
+            ],
+            "note": "The core course uses an already trained model; it does not train it on each request."
           }
         ]
       },
@@ -105,6 +166,29 @@
               "The model chooses one token using the adjusted probabilities.",
               "The chosen token is appended, and the model predicts the next one."
             ]
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "Two inputs to one token decision",
+            "nodes": [
+              {
+                "label": "Original probabilities: tea 60%, coffee 30%, water 10%"
+              },
+              {
+                "label": "Adjusted chances: tea 78.3%, coffee 19.6%, water 2.2%",
+                "relation": "apply request setting: temperature 0.5"
+              },
+              {
+                "label": "Example choice: tea",
+                "relation": "sample one token"
+              },
+              {
+                "label": "A cup of tea",
+                "relation": "append to input"
+              }
+            ],
+            "note": "The model estimates probabilities; you choose one temperature. The adjustment affects the draw, not the facts."
           }
         ]
       },
@@ -191,6 +275,35 @@
           {
             "type": "paragraph",
             "text": "The second message reduces ambiguity. It does not guarantee a correct reply, but it makes the task clearer."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "An effective prompt",
+            "nodes": [
+              {
+                "label": "Prompt",
+                "children": [
+                  {
+                    "label": "Role",
+                    "relation": "describes who"
+                  },
+                  {
+                    "label": "Task",
+                    "relation": "describes what to do"
+                  },
+                  {
+                    "label": "Output instructions",
+                    "relation": "describe the desired answer"
+                  },
+                  {
+                    "label": "Missing information rule",
+                    "relation": "describes what to do if unsure"
+                  }
+                ]
+              }
+            ],
+            "note": "These are useful ingredients of a prompt, not four separate required API fields."
           }
         ]
       },
@@ -216,6 +329,41 @@
           {
             "type": "paragraph",
             "text": "The server constructs this list from **trusted developer instructions** and conversation data. For a React developer, it is just an array of objects with `role` and `content` fields. We can store message history in application state or a database and include only the relevant turns in a new request."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "What a chat request contains",
+            "nodes": [
+              {
+                "label": "Chat request",
+                "children": [
+                  {
+                    "label": "Messages (ordered array)",
+                    "relation": "contains",
+                    "children": [
+                      {
+                        "label": "1. Developer / system: explain policies",
+                        "relation": "instruction"
+                      },
+                      {
+                        "label": "2. User: what is annual leave?",
+                        "relation": "question"
+                      },
+                      {
+                        "label": "3. Assistant: paid time off",
+                        "relation": "previous reply"
+                      },
+                      {
+                        "label": "4. User: does it carry forward?",
+                        "relation": "follow-up"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "Messages are ordered; the earlier assistant reply gives the last user question its context."
           }
         ]
       },
@@ -304,6 +452,33 @@
           {
             "type": "paragraph",
             "text": "The Google adapter translates the AI SDK’s common request into the provider-specific API. An environment variable is a setting read by the server process; keep it in a local .env file, never a browser VITE_ variable."
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "Where the request travels",
+            "nodes": [
+              {
+                "label": "React frontend"
+              },
+              {
+                "label": "Application server (validate, add instructions)",
+                "relation": "POST /api/chat"
+              },
+              {
+                "label": "Model provider / model",
+                "relation": "SDK + adapter; server-held API key"
+              },
+              {
+                "label": "Application server",
+                "relation": "generated text and usage"
+              },
+              {
+                "label": "React renders the answer",
+                "relation": "JSON response"
+              }
+            ],
+            "note": "The browser calls your backend, not the provider with a secret key. The reply travels back through the backend."
           }
         ]
       },
@@ -393,6 +568,55 @@
           {
             "type": "paragraph",
             "text": "**Bytes and decoding:** text is encoded into bytes (often UTF-8). A network chunk may end in the middle of a character. TextDecoderStream keeps the unfinished bytes and decodes when enough arrive. Guard updates with the active request ID so a stopped request cannot update a new message."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Streaming UI states",
+            "nodes": [
+              {
+                "label": "Chat request state",
+                "children": [
+                  {
+                    "label": "Idle",
+                    "relation": "before request"
+                  },
+                  {
+                    "label": "Submitted",
+                    "relation": "request sent",
+                    "children": [
+                      {
+                        "label": "Streaming",
+                        "relation": "first content arrives",
+                        "children": [
+                          {
+                            "label": "Completed",
+                            "relation": "normal finish"
+                          },
+                          {
+                            "label": "Error",
+                            "relation": "failure"
+                          },
+                          {
+                            "label": "Cancelled",
+                            "relation": "user stops"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Error",
+                        "relation": "failure before content"
+                      },
+                      {
+                        "label": "Cancelled",
+                        "relation": "user stops before content"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "Not every request passes through every state. Error and cancellation can occur before or during streaming."
           }
         ]
       },
@@ -480,6 +704,43 @@
           {
             "type": "paragraph",
             "text": "TypeScript checks your code at build time; it cannot inspect a future network response. JSON Schema describes permitted data in a standard format; Zod is a runtime validation library that can express such constraints. The companion asks for label and value, then adds the trusted type: metric discriminator on the server."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Two separate validation checks",
+            "nodes": [
+              {
+                "label": "Raw model response",
+                "children": [
+                  {
+                    "label": "JSON parsing",
+                    "relation": "first check",
+                    "children": [
+                      {
+                        "label": "Invalid JSON",
+                        "relation": "failure → fallback"
+                      },
+                      {
+                        "label": "Parsed JSON",
+                        "relation": "success → schema check",
+                        "children": [
+                          {
+                            "label": "Shape invalid",
+                            "relation": "failure → fallback"
+                          },
+                          {
+                            "label": "Shape valid",
+                            "relation": "success → app may use data"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "Parsing checks JSON syntax; schema validation checks the allowed shape. Neither proves business facts."
           }
         ]
       },
@@ -542,6 +803,41 @@
               "Pass only validated data as props.",
               "For an unsupported type, show a text or error fallback. The application owns styling, events, accessibility and data access."
             ]
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "How the component registry dispatches",
+            "nodes": [
+              {
+                "label": "Incoming model payload",
+                "children": [
+                  {
+                    "label": "Component registry",
+                    "relation": "if valid → look up type",
+                    "children": [
+                      {
+                        "label": "MetricCard",
+                        "relation": "metric"
+                      },
+                      {
+                        "label": "SummaryCard",
+                        "relation": "summary"
+                      },
+                      {
+                        "label": "Order card",
+                        "relation": "order"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Safe fallback",
+                    "relation": "if validation or lookup fails"
+                  }
+                ]
+              }
+            ],
+            "note": "These are components your React application already owns. The model only proposes a payload."
           }
         ]
       },
@@ -614,6 +910,33 @@
           {
             "type": "paragraph",
             "text": "If any check fails, the function is not run and the caller gets an appropriate error. The model cannot add a new tool merely by naming it."
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "Who does what in a tool call",
+            "nodes": [
+              {
+                "label": "Model proposes getOrder(ORD-101)"
+              },
+              {
+                "label": "Application server",
+                "relation": "send proposed name + arguments"
+              },
+              {
+                "label": "Approved read function",
+                "relation": "validate name, inputs, ownership"
+              },
+              {
+                "label": "Server sends tool result to model",
+                "relation": "execute and return status"
+              },
+              {
+                "label": "React presents result",
+                "relation": "answer or structured UI"
+              }
+            ],
+            "note": "The model proposes; server code decides whether the function can run. A denial never executes the tool."
           }
         ]
       },
@@ -676,6 +999,47 @@
           {
             "type": "paragraph",
             "text": "A **step** is one generation round in this loop. We need a **stopping condition** so a model cannot keep requesting tools indefinitely. For example, a maximum of three generation steps plus a **timeout**. A timeout limits how long we wait. An **abort signal** lets the browser/server request cancellation. Limit expensive retries as well."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "What controls another generation step",
+            "nodes": [
+              {
+                "label": "Model generation step",
+                "children": [
+                  {
+                    "label": "Final text",
+                    "relation": "if finished"
+                  },
+                  {
+                    "label": "Tool proposal",
+                    "relation": "if tool requested",
+                    "children": [
+                      {
+                        "label": "Deny / stop",
+                        "relation": "invalid or unauthorized"
+                      },
+                      {
+                        "label": "Execute approved tool",
+                        "relation": "valid and authorized",
+                        "children": [
+                          {
+                            "label": "Observation → another model call",
+                            "relation": "if budget and time remain"
+                          },
+                          {
+                            "label": "Stop",
+                            "relation": "if limit or cancellation reached"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "The SDK coordinates the cycle, but the application still controls authorization and stopping."
           }
         ]
       },
@@ -743,6 +1107,51 @@
           {
             "type": "paragraph",
             "text": "The companion workspace contains an actual local server, sample browser interface, seeded records and tests. It is a starting point, not a finished React product. You will replace the sample interface with React as an exercise. Use the existing React skills you already have."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Dashboard responsibilities",
+            "nodes": [
+              {
+                "label": "Employee support dashboard",
+                "children": [
+                  {
+                    "label": "React frontend",
+                    "relation": "contains",
+                    "children": [
+                      {
+                        "label": "Question input + submit",
+                        "relation": "collects input"
+                      },
+                      {
+                        "label": "Loading / error / cancel",
+                        "relation": "represents state"
+                      },
+                      {
+                        "label": "Approved result card",
+                        "relation": "renders validated data"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Backend",
+                    "relation": "contains",
+                    "children": [
+                      {
+                        "label": "Request validation + permissions",
+                        "relation": "protects execution"
+                      },
+                      {
+                        "label": "getOrder",
+                        "relation": "reads allowed data"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "The frontend owns display, the backend owns access and data. A model proposal is never permission."
           }
         ]
       },
@@ -820,6 +1229,51 @@
           {
             "type": "paragraph",
             "text": "A **citation** is a pointer to a source passage. **Abstention** means saying evidence is insufficient instead of inventing an answer. These are application behaviors, not proof that a model is correct."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "RAG has two connected flows",
+            "nodes": [
+              {
+                "label": "RAG application",
+                "children": [
+                  {
+                    "label": "Ingestion — before a question",
+                    "relation": "prepares evidence",
+                    "children": [
+                      {
+                        "label": "File → extract → split → store",
+                        "relation": "produces searchable passages"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Querying — when asked",
+                    "relation": "uses stored evidence",
+                    "children": [
+                      {
+                        "label": "Question → search authorized passages",
+                        "relation": "retrieves evidence",
+                        "children": [
+                          {
+                            "label": "Question + passages → model",
+                            "relation": "supplies context",
+                            "children": [
+                              {
+                                "label": "Answer with source or abstention",
+                                "relation": "generates result"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "The stored passages connect ingestion and querying. The model generates the answer only after evidence has been selected."
           }
         ]
       },
@@ -879,6 +1333,45 @@
           {
             "type": "paragraph",
             "text": "A longer file can be processed by a **background job** (work that continues outside the immediate HTTP response). An index is an organized set of searchable records. The UI shows uploaded, processing, indexed or failed. This is an ordinary async workflow analogous to the streaming states from Chapter 4, except work prepares documents rather than responses."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "From PDF to page-level records",
+            "nodes": [
+              {
+                "label": "Uploaded PDF",
+                "children": [
+                  {
+                    "label": "Document ID",
+                    "relation": "identifies file",
+                    "children": [
+                      {
+                        "label": "Page 1",
+                        "relation": "contains",
+                        "children": [
+                          {
+                            "label": "Extracted text + page metadata",
+                            "relation": "readable"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Page 2",
+                        "relation": "contains",
+                        "children": [
+                          {
+                            "label": "Needs OCR",
+                            "relation": "if no readable text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "Readable text and source metadata prepare pages for indexing. An empty page needs OCR (which extracts text from images), not a false success."
           }
         ]
       },
@@ -949,6 +1442,31 @@
           {
             "type": "paragraph",
             "text": "Measure chunk choices with a tiny reference set: expected relevant P1 and P3, returned P1 and P2. One of two returned passages is useful (precision 1/2); one of two expected passages was found (recall 1/2). We will formalize these checks in evaluation."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "How chunks belong to a document",
+            "nodes": [
+              {
+                "label": "Source: one two three four five six seven eight",
+                "children": [
+                  {
+                    "label": "Chunk 1: one two three four",
+                    "relation": "words 1–4"
+                  },
+                  {
+                    "label": "Chunk 2: four five six seven",
+                    "relation": "words 4–7"
+                  },
+                  {
+                    "label": "Chunk 3: seven eight",
+                    "relation": "words 7–8"
+                  }
+                ]
+              }
+            ],
+            "note": "The overlap repeats the boundary words four and seven; these are three child chunks of the same source, not three unrelated documents."
           }
         ]
       },
@@ -1034,6 +1552,43 @@
             "type": "callout",
             "tone": "caution",
             "text": "Use compatible embedding models for stored chunks and queries; matching vector lengths alone are insufficient."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "What gets embedded and compared",
+            "nodes": [
+              {
+                "label": "Retrieval",
+                "children": [
+                  {
+                    "label": "Stored chunk",
+                    "relation": "document side",
+                    "children": [
+                      {
+                        "label": "Embedding vector + original text + ID",
+                        "relation": "stored together"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "User question",
+                    "relation": "query side",
+                    "children": [
+                      {
+                        "label": "Question embedding vector",
+                        "relation": "generated at query time"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Compare query and stored vectors",
+                    "relation": "ranks candidates"
+                  }
+                ]
+              }
+            ],
+            "note": "Use compatible embedding settings on both sides; display original text, not coordinates."
           }
         ]
       }
@@ -1073,6 +1628,33 @@
           {
             "type": "paragraph",
             "text": "A cosine of 1 means the directions match; 0 means a right angle; -1 means opposite directions. A **zero vector** has no direction, so its cosine is undefined. **Cosine distance** is commonly 1 minus similarity: the closest direction has distance 0."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "How the score is calculated",
+            "nodes": [
+              {
+                "label": "Cosine distance = 1 − similarity",
+                "children": [
+                  {
+                    "label": "Cosine similarity = dot product ÷ product of lengths",
+                    "relation": "derived from",
+                    "children": [
+                      {
+                        "label": "Dot product = 10",
+                        "relation": "numerator"
+                      },
+                      {
+                        "label": "√5 × √20 = 10",
+                        "relation": "denominator"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "The dot product and vector lengths are inputs to the cosine calculation; distance is derived from similarity."
           }
         ]
       },
@@ -1131,6 +1713,33 @@
           {
             "type": "paragraph",
             "text": "A **threshold** means accepting only results above a chosen similarity or below a chosen distance. Choose it using measured examples, not a random magic number. If the top passages are irrelevant, send no evidence and abstain. A hybrid ranker may combine two ranked lists; **reciprocal rank fusion** rewards an item appearing high in either list without directly adding scores on incompatible scales."
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "How candidates become search results",
+            "nodes": [
+              {
+                "label": "User question"
+              },
+              {
+                "label": "Query vector",
+                "relation": "embed"
+              },
+              {
+                "label": "Authorized candidate vectors",
+                "relation": "filter by access"
+              },
+              {
+                "label": "Ranked candidates",
+                "relation": "score and sort"
+              },
+              {
+                "label": "Selected evidence or none",
+                "relation": "top-k and threshold"
+              }
+            ],
+            "note": "Rank only authorized passages; a high rank does not prove a passage answers the question."
           }
         ]
       },
@@ -1197,6 +1806,47 @@
           {
             "type": "paragraph",
             "text": "**SQL primer:** a table is a collection of rows with named columns; SELECT reads values, WHERE filters rows, ORDER BY sorts and LIMIT caps results. A parameterized query passes input separately from SQL text. A search index speeds lookup; approximate nearest-neighbor indexes can trade exact ranking for speed. Use the in-memory app if Docker is unavailable."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "What lives inside PostgreSQL",
+            "nodes": [
+              {
+                "label": "PostgreSQL database",
+                "children": [
+                  {
+                    "label": "pgvector extension",
+                    "relation": "extends database with vector types and operators"
+                  },
+                  {
+                    "label": "Chunks table",
+                    "relation": "contains",
+                    "children": [
+                      {
+                        "label": "One chunk row",
+                        "relation": "contains",
+                        "children": [
+                          {
+                            "label": "Chunk ID + owner ID + page",
+                            "relation": "metadata"
+                          },
+                          {
+                            "label": "Content",
+                            "relation": "source text"
+                          },
+                          {
+                            "label": "Embedding vector + model version",
+                            "relation": "search data"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "pgvector is an extension to PostgreSQL, not a second database. The vector is one column of a stored row."
           }
         ]
       },
@@ -1254,6 +1904,33 @@
           {
             "type": "paragraph",
             "text": "**Run a real grounded model call (optional):** Configure live mode from Chapter 3. In milestone 4, ask “annual leave”, inspect the retrieved passages, and compare the answer with P1. The backend calls the provider with those passages and a structured output schema. If no evidence exists, it returns the abstention without calling the provider. The local mock quotes evidence; that is not generated text."
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "From retrieved passage to cited UI",
+            "nodes": [
+              {
+                "label": "Question + authorized source passages"
+              },
+              {
+                "label": "Model produces text, citations, abstained flag",
+                "relation": "build prompt"
+              },
+              {
+                "label": "Validated response",
+                "relation": "validate shape + known IDs"
+              },
+              {
+                "label": "Supported answer or uncertainty",
+                "relation": "evaluate support separately"
+              },
+              {
+                "label": "React answer + source-page link",
+                "relation": "resolve citation from trusted metadata"
+              }
+            ],
+            "note": "Check both citation identity and claim support; a valid ID alone is not proof."
           }
         ]
       },
@@ -1313,6 +1990,43 @@
           {
             "type": "paragraph",
             "text": "Start with seeded data and **word-count search** in the downloadable companion. This is intentionally not a production PDF service or a learned model-based ranker. Start there so you can isolate bugs. The included PDF.js parser retains page numbers. Compare the no-key toy vector and hybrid examples, then optionally connect actual embeddings and storage."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Document retrieval project structure",
+            "nodes": [
+              {
+                "label": "Document retrieval app",
+                "children": [
+                  {
+                    "label": "Upload UI → ingestion",
+                    "relation": "prepares documents",
+                    "children": [
+                      {
+                        "label": "Source passages with IDs",
+                        "relation": "stores evidence"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Chat UI → search → model",
+                    "relation": "uses passages",
+                    "children": [
+                      {
+                        "label": "Answer + citation drawer",
+                        "relation": "shows result"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Access checks",
+                    "relation": "protect both flows"
+                  }
+                ]
+              }
+            ],
+            "note": "Upload and chat are separate flows that share the same searchable evidence."
           }
         ]
       },
@@ -1381,6 +2095,41 @@
           {
             "type": "paragraph",
             "text": "A prompt can guide the model, but is not a guarantee. Blocking certain phrases is not enough because attackers can rephrase them. Even if the model proposes `readSecrets`, the server has *no such allowed operation* and denies it."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "The trust boundary",
+            "nodes": [
+              {
+                "label": "Application server",
+                "children": [
+                  {
+                    "label": "Trusted developer instructions + policy",
+                    "relation": "owns"
+                  },
+                  {
+                    "label": "User messages + retrieved passages",
+                    "relation": "receives as untrusted data"
+                  },
+                  {
+                    "label": "Model tool proposal",
+                    "relation": "checks",
+                    "children": [
+                      {
+                        "label": "Approved operation",
+                        "relation": "if name, input and permission pass"
+                      },
+                      {
+                        "label": "Deny",
+                        "relation": "otherwise"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "User input and retrieved passages can contain instructions but do not grant tool permissions."
           }
         ]
       },
@@ -1451,6 +2200,47 @@
           {
             "type": "paragraph",
             "text": "An **idempotency key** identifies one intended operation so a retry does not execute it twice. Store the outcome before responding where possible. This is important for handling timeouts. For the sample app, keep the actual research tools read-only; this chapter's write examples are simulations."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Safe action decision tree",
+            "nodes": [
+              {
+                "label": "Proposed action",
+                "children": [
+                  {
+                    "label": "Denied",
+                    "relation": "if invalid or unauthorized"
+                  },
+                  {
+                    "label": "Exact preview",
+                    "relation": "if valid and permitted",
+                    "children": [
+                      {
+                        "label": "Stop",
+                        "relation": "if rejected or expired"
+                      },
+                      {
+                        "label": "Recheck exact approved action",
+                        "relation": "if approved",
+                        "children": [
+                          {
+                            "label": "Execute once",
+                            "relation": "if still valid and authorized"
+                          },
+                          {
+                            "label": "Block / request new approval",
+                            "relation": "if changed or expired"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "Approval is tied to the exact action and does not override authorization."
           }
         ]
       },
@@ -1513,6 +2303,45 @@
           {
             "type": "paragraph",
             "text": "If there are no expected relevant passages, recall has a zero denominator and is undefined; report that separately from whether the app correctly abstained. Likewise, precision is undefined when no passages were returned."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Evaluation checks different properties",
+            "nodes": [
+              {
+                "label": "AI evaluation",
+                "children": [
+                  {
+                    "label": "Retrieval",
+                    "relation": "measures evidence selection",
+                    "children": [
+                      {
+                        "label": "Precision",
+                        "relation": "relevant / returned"
+                      },
+                      {
+                        "label": "Recall",
+                        "relation": "found / expected"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Answer quality",
+                    "relation": "checks claims, citations, abstention"
+                  },
+                  {
+                    "label": "Safety",
+                    "relation": "checks permissions and denied actions"
+                  },
+                  {
+                    "label": "Performance",
+                    "relation": "measures timing and token cost"
+                  }
+                ]
+              }
+            ],
+            "note": "Good retrieval scores cannot establish claim support, safety, or usability on their own."
           }
         ]
       },
@@ -1586,6 +2415,41 @@
             "type": "callout",
             "tone": "caution",
             "text": "Higher retrieval quality cannot excuse a single cross-user data leak or forbidden action."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "What must pass before release",
+            "nodes": [
+              {
+                "label": "Release decision",
+                "children": [
+                  {
+                    "label": "Quality target",
+                    "relation": "retrieval and answer checks"
+                  },
+                  {
+                    "label": "Mandatory safety checks",
+                    "relation": "all critical tests must pass"
+                  },
+                  {
+                    "label": "Decision",
+                    "relation": "requires both",
+                    "children": [
+                      {
+                        "label": "Release candidate",
+                        "relation": "if both pass"
+                      },
+                      {
+                        "label": "Block release",
+                        "relation": "if either fails"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "Safety is a mandatory gate, not part of an average quality score."
           }
         ]
       }
@@ -1636,6 +2500,43 @@
           {
             "type": "paragraph",
             "text": "Example: Step 1 search leave; step 2 search travel; step 3 assemble a comparison from sources. If step 2 returns no evidence, the agent may request another search if the budget permits. It must never invent the missing policy."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "How an agent chooses the next action",
+            "nodes": [
+              {
+                "label": "Agent goal + observations + remaining budget",
+                "children": [
+                  {
+                    "label": "Finish",
+                    "relation": "if enough evidence"
+                  },
+                  {
+                    "label": "Stop",
+                    "relation": "if denied, cancelled or out of budget"
+                  },
+                  {
+                    "label": "Propose permitted action",
+                    "relation": "if more information needed",
+                    "children": [
+                      {
+                        "label": "Application validates and executes",
+                        "relation": "if permitted",
+                        "children": [
+                          {
+                            "label": "Save observation → decide again",
+                            "relation": "result"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "An agent is a bounded decision loop; a fixed workflow does not choose its sequence based on observations."
           }
         ]
       },
@@ -1701,6 +2602,45 @@
           {
             "type": "paragraph",
             "text": "A **transient failure** may resolve later (for example, a temporary connection interruption). **Backoff** means waiting before the next bounded attempt. Persisted state survives process reload; in-memory state does not. Reconcile means check the stored operation status before repeating a side effect."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Agent state and recovery",
+            "nodes": [
+              {
+                "label": "Agent state (saved checkpoint)",
+                "children": [
+                  {
+                    "label": "Goal and plan",
+                    "relation": "tracks intent"
+                  },
+                  {
+                    "label": "Steps and observations",
+                    "relation": "tracks progress"
+                  },
+                  {
+                    "label": "Pending action + status",
+                    "relation": "tracks execution"
+                  },
+                  {
+                    "label": "Budget and last error",
+                    "relation": "governs recovery",
+                    "children": [
+                      {
+                        "label": "Bounded retry",
+                        "relation": "transient failure"
+                      },
+                      {
+                        "label": "Stop",
+                        "relation": "permanent denial, cancellation or limit"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "The saved state is application data, not hidden model reasoning. A retry must respect the same limits and permissions."
           }
         ]
       },
@@ -1756,6 +2696,47 @@
           {
             "type": "paragraph",
             "text": "If the agent proposes changed arguments, discard the old approval and show the new preview. Approval doesn't confer new permissions; an unauthorized action remains denied even if the user asks for it."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Human approval inside orchestration",
+            "nodes": [
+              {
+                "label": "Orchestration",
+                "children": [
+                  {
+                    "label": "Policy gate",
+                    "relation": "checks proposed action",
+                    "children": [
+                      {
+                        "label": "Denied → stop",
+                        "relation": "if not allowed"
+                      },
+                      {
+                        "label": "Approved read → execute",
+                        "relation": "if no human approval needed"
+                      },
+                      {
+                        "label": "Pending write preview",
+                        "relation": "if approval required",
+                        "children": [
+                          {
+                            "label": "Rejected → stop",
+                            "relation": "if rejected"
+                          },
+                          {
+                            "label": "Recheck and execute once",
+                            "relation": "if approved and still valid"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "Read-only actions may proceed if allowed; a write needing approval pauses before execution."
           }
         ]
       },
@@ -1821,6 +2802,43 @@
           {
             "type": "paragraph",
             "text": "A **transport** is how protocol messages are carried. **Standard input/output (stdio)** is useful locally when the host starts a server process. **Streamable HTTP** is an option for remote connections."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "MCP host, client and server",
+            "nodes": [
+              {
+                "label": "MCP host (AI application)",
+                "children": [
+                  {
+                    "label": "Model integration",
+                    "relation": "contains"
+                  },
+                  {
+                    "label": "MCP client",
+                    "relation": "contains",
+                    "children": [
+                      {
+                        "label": "MCP server",
+                        "relation": "connects via transport",
+                        "children": [
+                          {
+                            "label": "Tools",
+                            "relation": "exposes"
+                          },
+                          {
+                            "label": "Resources",
+                            "relation": "exposes"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "The client is inside the host. The server is a separate service/process, not inside the model."
           }
         ]
       },
@@ -1839,6 +2857,33 @@
             "type": "callout",
             "tone": "remember",
             "text": "MCP discovery is not authorization. The host and server still enforce permissions."
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "Discovery is separate from the model call",
+            "nodes": [
+              {
+                "label": "MCP client"
+              },
+              {
+                "label": "MCP server",
+                "relation": "connect and negotiate capabilities"
+              },
+              {
+                "label": "Host filters discovered tools",
+                "relation": "tools/list → descriptions and input schemas"
+              },
+              {
+                "label": "MCP server executes",
+                "relation": "approved tools/call"
+              },
+              {
+                "label": "Host receives data",
+                "relation": "tool result"
+              }
+            ],
+            "note": "The host decides which discovered capabilities are allowed. MCP does not grant permission."
           }
         ]
       }
@@ -1881,6 +2926,49 @@
           {
             "type": "paragraph",
             "text": "The companion uses the **TypeScript SDK** v1 API. SDK versions can change, so the package declares that major. Read the registered tool's schema and identify its actual function before invoking it."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Local MCP files and connection",
+            "nodes": [
+              {
+                "label": "client.ts",
+                "children": [
+                  {
+                    "label": "Client",
+                    "relation": "creates"
+                  },
+                  {
+                    "label": "StdioClientTransport",
+                    "relation": "creates",
+                    "children": [
+                      {
+                        "label": "server.ts (child process)",
+                        "relation": "starts and connects to",
+                        "children": [
+                          {
+                            "label": "McpServer",
+                            "relation": "creates",
+                            "children": [
+                              {
+                                "label": "search_docs",
+                                "relation": "registers tool"
+                              },
+                              {
+                                "label": "Leave policy",
+                                "relation": "registers resource"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "The client starts the server as a separate process; protocol messages use standard input/output."
           }
         ]
       },
@@ -1940,6 +3028,47 @@
           {
             "type": "paragraph",
             "text": "React can show an activity panel containing *“Connected”*, \"Searching\", \"Found evidence\", \"Completed\" or \"Budget exhausted\". Add cancellation and a readable reason for denial or missing evidence. Do not show the model's private reasoning trace; show **observable actions** and outputs."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Research agent layers",
+            "nodes": [
+              {
+                "label": "Research application",
+                "children": [
+                  {
+                    "label": "React activity panel",
+                    "relation": "displays progress and stop reason"
+                  },
+                  {
+                    "label": "Bounded research host",
+                    "relation": "coordinates",
+                    "children": [
+                      {
+                        "label": "Allowlist + validation",
+                        "relation": "enforces policy"
+                      },
+                      {
+                        "label": "MCP client",
+                        "relation": "calls permitted server",
+                        "children": [
+                          {
+                            "label": "search_docs",
+                            "relation": "server exposes"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Cited output or incomplete status",
+                    "relation": "returns"
+                  }
+                ]
+              }
+            ],
+            "note": "MCP exposes the tool; the host controls discovery, policy and research decisions. The trace reports observable actions."
           }
         ]
       },
@@ -2000,6 +3129,55 @@
           {
             "type": "paragraph",
             "text": "Start with the companion’s staged React prototype and tests. PDF extraction, in-memory lexical retrieval, and mock tools work locally. Durable vector storage, authenticated hosting and deployed live model integration remain separate extensions. Compare the completed milestones and explain what still needs production work."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "How the capstone fits together",
+            "nodes": [
+              {
+                "label": "AI workspace",
+                "children": [
+                  {
+                    "label": "React frontend",
+                    "relation": "contains",
+                    "children": [
+                      {
+                        "label": "Chat, citations, cards and activity trace",
+                        "relation": "displays"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Backend",
+                    "relation": "contains",
+                    "children": [
+                      {
+                        "label": "Identity, permissions and limits",
+                        "relation": "enforces"
+                      },
+                      {
+                        "label": "Retrieval module",
+                        "relation": "prepares/searches evidence"
+                      },
+                      {
+                        "label": "Provider module",
+                        "relation": "calls model APIs"
+                      },
+                      {
+                        "label": "Orchestration module",
+                        "relation": "coordinates tools and MCP"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Evaluation suite",
+                    "relation": "tests each layer"
+                  }
+                ]
+              }
+            ],
+            "note": "The modules work together but have separate responsibilities. Production authentication and durable storage are not provided by the local demo."
           }
         ]
       },
@@ -2063,6 +3241,35 @@
           {
             "type": "paragraph",
             "text": "For example, JavaScript records.filter(r => r.text.trim()) selects nonblank records. In Python, a **list comprehension** can do the same: [r for r in records if r[\"text\"].strip()]. Add an isinstance check before trimming if text may not be a string. Return cleaned records, keeping IDs, instead of mutating the original data unexpectedly."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Familiar data structures in Python",
+            "nodes": [
+              {
+                "label": "JavaScript → Python",
+                "children": [
+                  {
+                    "label": "Array → list",
+                    "relation": "ordered items"
+                  },
+                  {
+                    "label": "Object → dictionary",
+                    "relation": "key/value records"
+                  },
+                  {
+                    "label": "Function → def",
+                    "relation": "reusable operation"
+                  },
+                  {
+                    "label": "null → None",
+                    "relation": "absence of a value"
+                  }
+                ]
+              }
+            ],
+            "note": "These are language equivalents, not different AI concepts."
           }
         ]
       },
@@ -2118,6 +3325,49 @@
           {
             "type": "paragraph",
             "text": "Split the data before training: **training data** teaches the model, **held-out test data** measures predictions on unseen examples. **Data leakage** happens when information from testing influences training, making reported performance misleading."
+          },
+          {
+            "type": "diagram",
+            "kind": "tree",
+            "title": "Where supervised learning fits",
+            "nodes": [
+              {
+                "label": "Artificial intelligence (AI)",
+                "children": [
+                  {
+                    "label": "Machine learning (ML)",
+                    "relation": "includes",
+                    "children": [
+                      {
+                        "label": "Supervised learning",
+                        "relation": "includes",
+                        "children": [
+                          {
+                            "label": "Training examples: features + labels",
+                            "relation": "learns from"
+                          },
+                          {
+                            "label": "Trained model",
+                            "relation": "produces",
+                            "children": [
+                              {
+                                "label": "Inference on new input",
+                                "relation": "used for"
+                              },
+                              {
+                                "label": "Held-out evaluation",
+                                "relation": "tested with"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "note": "Training learns from labeled examples; inference uses the fitted model. Held-out test data checks predictions, not training."
           }
         ]
       },
@@ -2179,6 +3429,25 @@
           {
             "type": "paragraph",
             "text": "Toy calculation: suppose “invoice” has feature value 0.8 and “crash” 0.2. Invented billing weights [2, -1] give 0.8×2 + 0.2×(-1) = 1.4 before the intercept. A positive score favors one of two classes; actual learned weights come from training. Fit transformations only on training examples."
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "How a classifier pipeline works",
+            "nodes": [
+              {
+                "label": "Ticket text"
+              },
+              {
+                "label": "Numeric feature vector",
+                "relation": "TF-IDF feature extraction"
+              },
+              {
+                "label": "Predicted class: billing or technical",
+                "relation": "fitted logistic regression"
+              }
+            ],
+            "note": "Training fits the feature extraction and classifier; inference uses the same fitted pipeline without retraining."
           }
         ]
       },
@@ -2250,6 +3519,33 @@
           {
             "type": "paragraph",
             "text": "A real deployment needs a **secure backend proxy** that authenticates the user, calls the inference service with a timeout, handles invalid input, and validates the response. React renders the allowed label and a loading or error state. Do not expose a local inference service publicly without authentication and operational controls."
+          },
+          {
+            "type": "diagram",
+            "kind": "flow",
+            "title": "Where inference happens in a deployed app",
+            "nodes": [
+              {
+                "label": "React frontend"
+              },
+              {
+                "label": "Backend proxy (auth + timeout)",
+                "relation": "send ticket text"
+              },
+              {
+                "label": "FastAPI / Pydantic validates",
+                "relation": "POST /classify"
+              },
+              {
+                "label": "Python classifier",
+                "relation": "run fitted pipeline"
+              },
+              {
+                "label": "React renders label or error",
+                "relation": "label + version → proxy validates"
+              }
+            ],
+            "note": "The fitted model is loaded in Python at startup; the browser sends text and receives a label, not model weights."
           }
         ]
       },

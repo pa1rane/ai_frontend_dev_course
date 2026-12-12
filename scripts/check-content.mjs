@@ -22,14 +22,33 @@ assert.equal(Object.keys(tutorials).length,33);
 assert.equal(stories.length,33);
 assert.equal(experiments.length,33);
 assert.equal(Object.keys(projects).length,5);
+let diagramCount=0;
+function validateNode(node, edgeRequired){
+  assert.ok(typeof node.label==='string'&&node.label.trim());
+  if(edgeRequired)assert.ok(typeof node.relation==='string'&&node.relation.trim(),'Missing relationship label');
+  else assert.ok(!node.relation,'Root should not imply an incoming relationship');
+  if(node.children){assert.ok(node.children.length>0);node.children.forEach(child=>validateNode(child,true));}
+}
 for(const ch of chapters){
   const id=ch.id;
   const t=tutorials[id];
   assert.ok(t.sections.length>=4);
   const blocks=t.sections.flatMap(s=>s.blocks);
+  const diagrams=blocks.filter(b=>b.type==='diagram');
+  assert.ok(diagrams.length>=1,`No in-context relationship diagram in chapter ${id}`);
+  diagramCount+=diagrams.length;
+  for(const b of diagrams){
+    assert.ok(b.title&&b.note&&['tree','flow'].includes(b.kind)&&b.nodes.length);
+    b.nodes.forEach((n,i)=>{
+      validateNode(n,b.kind==='flow'&&i>0);
+      if(b.kind==='flow')assert.ok(!n.children,'Flow stages must be linear');
+    });
+    if(b.kind==='tree')assert.ok(b.nodes.some(node=>node.children?.length),'Tree must have branches');
+  }
   assert.ok(blocks.some(b=>b.type==='ol'||b.type==='ul'),`No list in chapter ${id}`);
   assert.equal(blocks.filter(b=>b.type==='callout').length,1);
   const html=renderToStaticMarkup(React.createElement(React.Fragment,null,...blocks.map((block,i)=>React.createElement(LessonBlock,{block,key:i}))));
+  assert.ok(html.includes('relationship-diagram'));
   assert.match(html,/<strong>/,`Missing emphasis in chapter ${id}`);
   assert.match(html,/<(?:ol|ul) class="lesson-list/);
   assert.match(html,/<aside class="lesson-callout/);
@@ -38,6 +57,8 @@ for(const ch of chapters){
   assert.equal(stories[id-1].length,3);
 }
 assert.equal(renderToStaticMarkup(React.createElement(InlineText,{text:'**Term:** *example* `value` <script>x</script>'})), '<strong>Term:</strong> <em>example</em> <code>value</code> &lt;script&gt;x&lt;/script&gt;');
+assert.ok(diagramCount>=37);
+console.log(`${diagramCount} labeled relationship diagrams across all 33 chapters verified.`);
 console.log('33 chapters, structured lesson blocks, safe inline rendering, interactive experiments, and 5 projects verified.');
 const path=readJson('../src/learning-path.json');
 const {ConceptLab,customLabIds,compareRetrieval,temperatureDistribution,sampleTokenIndex}=loadTs('../src/ConceptLabs.tsx');
