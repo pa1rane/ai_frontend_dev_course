@@ -1,8 +1,6 @@
 {
   "1": {
-    "prerequisite": "React components and ordinary REST requests",
     "objective": "Distinguish the interface, backend, provider and model.",
-    "mechanism": "A search function follows rules you wrote. A language model learns patterns from many examples. When you send text, it splits it into tokens (small text pieces), gives each token a number for internal processing, and estimates which token should come next. It chooses one, adds it to the text, then repeats. Context is the information supplied for this request. A likely continuation is not necessarily a true fact.",
     "steps": [
       "Use the token lab: sample at 0, then at 0.7 and 1.5; note the variation.",
       "Try the optional real-model prompt below the lab; compare the answer with a fact you already know.",
@@ -10,16 +8,6 @@
     ],
     "expected": "At 0, Paris is chosen every time in this toy sampler; higher temperature makes the smaller probabilities more visible.",
     "debug": "Temperature is not a fact-checker, and actual vocabularies and token splits depend on the model.",
-    "assessment": {
-      "question": "Which layer generates language?",
-      "options": [
-        "React component",
-        "Trained model",
-        "PostgreSQL"
-      ],
-      "correct": 1,
-      "feedback": "The model predicts text; the application controls the UI and data access."
-    },
     "time": {
       "read": 15,
       "experiment": 15,
@@ -28,9 +16,7 @@
     }
   },
   "2": {
-    "prerequisite": "Chapter 1: tokens and inference",
     "objective": "Construct a request with roles and useful conversation history.",
-    "mechanism": "The model has no hidden access to your React state. The backend sends trusted instructions and useful earlier messages with each request. A follow-up such as “Does it carry forward?” needs the earlier topic. Examples guide the answer, but the application must check its format and permissions separately.",
     "steps": [
       "Build the message list in the interactive lab, including the previous assistant reply.",
       "Use the optional real-model practice: compare the vague and specific prompts using the same fictional policy. Ask the follow-up in a new chat, then in the existing chat.",
@@ -38,16 +24,6 @@
     ],
     "expected": "The JSON contains system, user, assistant and follow-up in order, and history changes the context.",
     "debug": "A prompt is not an access-control rule. The browser must never choose trusted system instructions.",
-    "assessment": {
-      "question": "Why include history?",
-      "options": [
-        "The model automatically knows app state",
-        "To supply context for the follow-up",
-        "It stores the entire conversation forever"
-      ],
-      "correct": 1,
-      "feedback": "The server sends relevant conversation turns; the model only sees supplied context."
-    },
     "time": {
       "read": 15,
       "experiment": 15,
@@ -56,9 +32,7 @@
     }
   },
   "3": {
-    "prerequisite": "Chapters 1–2; Node 22.12+, npm, editor",
     "objective": "Run the first React-to-backend request in the same project.",
-    "mechanism": "React sends a POST with JSON. The backend validates the payload and calls a mock or model provider, then returns a JSON response. Input/output token prices are separate; a context limit is not the same as a request price. A public Vite variable is bundled, so the key belongs in server .env.",
     "steps": [
       "Download the workspace and unzip. In terminal 1 run node --version, npm test, npm start.",
       "In terminal 2 run cd react-app, npm install, npm run dev. Open the printed URL and choose milestone 1.",
@@ -67,16 +41,6 @@
     ],
     "expected": "Mock mode echoes the question; the live option returns model-generated text if configured. Network request goes to /api/chat, not to the provider.",
     "debug": "If /api is 502 or fails, check port 3001 and the Vite proxy. If mode is mock, verify both server variables and restart.",
-    "assessment": {
-      "question": "Where is the API key stored?",
-      "options": [
-        "React .env exposed by VITE_",
-        "Server-only .env",
-        "In the browser URL"
-      ],
-      "correct": 1,
-      "feedback": "The browser sees only the server endpoint."
-    },
     "time": {
       "read": 20,
       "experiment": 15,
@@ -85,9 +49,7 @@
     }
   },
   "4": {
-    "prerequisite": "Chapter 3: JSON request + React state",
     "objective": "Build cancellable streaming with partial text.",
-    "mechanism": "HTTP response bytes arrive in chunks; TextDecoderStream handles UTF-8 boundaries. The frontend appends text to one assistant message, while a separate status distinguishes submitted, streaming, completed, cancelled and error. A chunk is not necessarily a token. AbortController cancels fetch; the backend should cancel upstream work.",
     "steps": [
       "Experiment with normal, failed and cancelled streaming in the lab.",
       "Run milestone 2; stop a response and retry with a fresh controller. Ask a follow-up and inspect the history in the request.",
@@ -95,16 +57,6 @@
     ],
     "expected": "Stop shows cancelled; partial text remains visible. Retry begins a fresh request.",
     "debug": "Do not reuse an aborted controller or label a disconnected partial answer complete.",
-    "assessment": {
-      "question": "What should Stop do?",
-      "options": [
-        "Delete all previous messages",
-        "Abort this request and mark partial text cancelled",
-        "Create a new message per chunk"
-      ],
-      "correct": 1,
-      "feedback": "A request-local controller and stable message identity preserve state."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -113,9 +65,7 @@
     }
   },
   "5": {
-    "prerequisite": "Chapter 3: JSON response",
     "objective": "Separate syntactic JSON from validated data.",
-    "mechanism": "JSON parsing accepts a string such as value:'12' only when written as valid JSON; the type rule still rejects it. A schema describes shape and allowed values; runtime validation executes on unknown network data. Zod defaults may strip extra keys, so use strict schemas when extras must fail.",
     "steps": [
       "Use the schema lab to compare valid JSON, a string value and an unknown type.",
       "In milestone 3, use the structured-output request with “12 open tickets”; inspect the object and rendered metric. Mock mode is deterministic; live mode calls Output.object.",
@@ -123,16 +73,6 @@
     ],
     "expected": "The same invalid value and unknown field are rejected in the lab and local validator.",
     "debug": "A valid shape does not establish a true number or permission.",
-    "assessment": {
-      "question": "Is a JSON string value 12 valid for a numeric field?",
-      "options": [
-        "Yes, because it parses",
-        "No, runtime type differs",
-        "Yes, TypeScript converts it"
-      ],
-      "correct": 1,
-      "feedback": "Parsing and runtime validation are separate."
-    },
     "time": {
       "read": 20,
       "experiment": 15,
@@ -141,26 +81,14 @@
     }
   },
   "6": {
-    "prerequisite": "Chapter 5: validated data",
     "objective": "Render only known React components.",
-    "mechanism": "A model proposes a component identifier and props; it never supplies executable React. A registry maps safe names to developer-owned implementations. The validated result is a render contract, and click handlers remain application logic.",
     "steps": [
-      "Open milestone 3; lookup ORD-101 to see an actual order card.",
-      "Inspect Card() and cardType() in react-app/src. Add a developer-owned component for summary.",
-      "Try a malformed payload in the renderer lab and explain why no component appears."
+      "Open milestone 3; enter “12 open tickets” and generate a metric card.",
+      "Inspect Card() and cardType(). Add a new harmless component type in a working copy, with a contract and fallback. Do not run a model-generated component.",
+      "Try malformed and unknown payloads in the renderer lab; explain why no arbitrary component appears."
     ],
     "expected": "A known card renders text and values; unknown or malformed payload shows a safe fallback.",
     "debug": "Do not use eval, generated JSX or dangerouslySetInnerHTML for model responses.",
-    "assessment": {
-      "question": "Who owns the click handler?",
-      "options": [
-        "The model",
-        "The trusted React component",
-        "A returned script"
-      ],
-      "correct": 1,
-      "feedback": "The model proposes data, not executable UI."
-    },
     "time": {
       "read": 15,
       "experiment": 15,
@@ -169,9 +97,7 @@
     }
   },
   "7": {
-    "prerequisite": "Chapter 6: card contracts",
     "objective": "Observe proposal → authorization → tool result.",
-    "mechanism": "A tool description tells a model what an operation does; arguments are its proposed inputs. The server validates both shape and authenticated resource ownership. It calls the function only after approval by policy, then passes the result back as observation.",
     "steps": [
       "Milestone 3: lookup ORD-101 and ORD-999 directly.",
       "Ask the assistant “What is the status of ORD-101?” and inspect the tool trace.",
@@ -179,16 +105,6 @@
     ],
     "expected": "Owned order is Processing; other order is denied. Mock routing is explicit, not model reasoning.",
     "debug": "An ID matching a regex does not grant access.",
-    "assessment": {
-      "question": "Which step checks ownership?",
-      "options": [
-        "React rendering",
-        "Backend before executing the tool",
-        "The model's confident wording"
-      ],
-      "correct": 1,
-      "feedback": "The server has trustworthy identity and resource data."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -197,26 +113,14 @@
     }
   },
   "8": {
-    "prerequisite": "Chapter 7: tool round trip",
     "objective": "Connect a live provider optionally, with bounded calls.",
-    "mechanism": "The SDK maps messages and tool descriptions to provider-specific requests. A tool handler runs in your process, not inside the model. A model can then receive the observation and decide to finish or call again; a stop limit prevents runaway loops. Live responses may vary.",
     "steps": [
-      "Run milestone 3 in mock mode; try ORD-101 and ORD-999. Inspect the tool proposal and server result.",
-      "Read companion/server.mjs and core.mjs: inputSchema checks ID shape; getOrder checks ownership using the server identity.",
-      "Optionally enable live mode and repeat; model choices vary, but the unauthorized lookup must never reveal the other order."
+      "Run milestone 3. Compare the one-tool request with “Check ORD-101 and ORD-999”. In the local mock the second lookup is denied; inspect both observations.",
+      "Run the editable tool-loop experiment with maxSteps 1 then 3. Explain the extra round, cost and stop reason.",
+      "Inspect stopWhen and server-owned authorization in server.mjs. Optionally repeat with a real model; choices vary, but permissions do not."
     ],
     "expected": "Mock trace is deterministic. Live tool selection is provider-dependent; invalid access is never allowed.",
     "debug": "Keep step, token and timeout limits. Never promise a tool call simply because a model was asked.",
-    "assessment": {
-      "question": "Why stop after a bounded number of steps?",
-      "options": [
-        "To stop React rendering",
-        "To limit time and token usage",
-        "To hide tool data"
-      ],
-      "correct": 1,
-      "feedback": "Repeated generation can cost time and money."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -225,27 +129,15 @@
     }
   },
   "9": {
-    "prerequisite": "Chapters 1–8; workspace runs",
     "objective": "Combine the first three milestones.",
-    "mechanism": "A vertical slice is one feature from input through API validation to UI. Test the deterministic server before adding stochastic model behavior. One application, not a separate project per chapter.",
     "steps": [
-      "Open milestones 1–3 and verify chat, cancellation and order lookup.",
-      "Copy starter/App.jsx into src/App.jsx, adapt imports to ./api.js and render it from main.jsx in a working copy.",
-      "Add streaming via api.js, then implement Card() with the contracts module. Compare your implementation with the reference.",
-      "Run the server test suite and show denied order, invalid payload, loading and cancellation."
+      "Open starter.html in Vite. Implement the missing request in starter/App.jsx; compare solution.html only after trying.",
+      "In your own copy, add streaming via api.js and a stop button; implement a card with runtime validation. The full app at / is a reference, not your submitted work.",
+      "Integrate authorized lookup; inspect actual Network requests and handle malformed, denied and disconnected cases.",
+      "Session 2: run npm test, then demonstrate success, invalid payload, cancellation and retry. Explain each boundary without notes."
     ],
     "expected": "One React project supports all three stages and you can explain each network request.",
     "debug": "If the UI seems broken, inspect response status first and isolate transport from rendering.",
-    "assessment": {
-      "question": "What is the best first build?",
-      "options": [
-        "Live model + database simultaneously",
-        "One working mock vertical slice",
-        "An unrestricted tool registry"
-      ],
-      "correct": 1,
-      "feedback": "A fixed response isolates frontend and API bugs."
-    },
     "time": {
       "read": 15,
       "experiment": 20,
@@ -254,26 +146,14 @@
     }
   },
   "10": {
-    "prerequisite": "Token limits and tool calls",
     "objective": "Understand ingestion vs querying before implementing RAG.",
-    "mechanism": "Retrieval-augmented generation connects an external source to model input. During ingestion, prepare searchable records; during querying, find authorized candidates and supply the relevant excerpts. Retrieving text isn't the same as generating an answer, and a retrieved passage may be irrelevant.",
     "steps": [
-      "Choose milestone 4 and index the provided text.",
-      "Ask annual leave, office address and money back using the legacy mode; inspect the incorrect matches.",
-      "Switch to conservative mode and repeat; compare citations and abstention."
+      "Use the keyword lab with the fictional P1 leave and P2 refund passages. Predict which text is returned.",
+      "Compare “refund” with “money back”; record why exact word matching can miss a related phrase.",
+      "Draw the before-question preparation flow and the question-time flow. Do not upload private files; the next lessons cover trust and privacy."
     ],
-    "expected": "Office-address and sick-leave questions abstain in conservative mode; paraphrases may still miss.",
+    "expected": "The known keyword retrieves a passage; “money back” may miss a refund passage. The no-evidence path is explicit.",
     "debug": "The lexical baseline is not neural search or production factual verification.",
-    "assessment": {
-      "question": "Does RAG change trained weights?",
-      "options": [
-        "Yes, every upload retrains the model",
-        "No, it adds retrieved context to input",
-        "Only in React"
-      ],
-      "correct": 1,
-      "feedback": "Stored knowledge can change without retraining."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -282,9 +162,7 @@
     }
   },
   "11": {
-    "prerequisite": "Chapter 10: searchable records",
     "objective": "Preserve document and page provenance.",
-    "mechanism": "PDF is a page description format; a digital text layer can be extracted, whereas a scanned image may require OCR. Store page number with text before chunking. An empty page is a visible failure/review state, not a successful index.",
     "steps": [
       "Milestone 4: choose fixtures/sample-policy.pdf from the extracted workspace.",
       "Inspect the extracted text and compare the two pages with the original PDF.",
@@ -292,16 +170,6 @@
     ],
     "expected": "Lunch appears on page 2 and the citation retains page provenance.",
     "debug": "Blank scanned pages require OCR/review. Do not claim a scanned document is fully processed.",
-    "assessment": {
-      "question": "What should happen to an empty scanned page?",
-      "options": [
-        "Mark it indexed",
-        "Flag for review/OCR",
-        "Invent its text"
-      ],
-      "correct": 1,
-      "feedback": "Extraction cannot recover image-only text without OCR."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -310,9 +178,7 @@
     }
   },
   "12": {
-    "prerequisite": "Chapter 11: page text",
     "objective": "Understand chunk size and overlap.",
-    "mechanism": "Search works better on passages than entire documents. In a sliding window size 4 overlap 1, indices advance by 3; the last word is repeated. Smaller chunks increase precision but can lose context; overlap creates duplicate content. Production systems often use tokenizer-aware or heading-aware splitting.",
     "steps": [
       "Use the chunking lab with words one through eight, size 4 and overlap 1.",
       "Draw offsets, then use zero overlap. Set overlap equal to size and inspect the error.",
@@ -320,16 +186,6 @@
     ],
     "expected": "Three chunks: one two three four; four five six seven; seven eight.",
     "debug": "Never allow overlap ≥ size; the window would not advance.",
-    "assessment": {
-      "question": "Why preserve overlaps?",
-      "options": [
-        "To repeat all documents",
-        "To retain context across boundaries",
-        "To make the model retrain"
-      ],
-      "correct": 1,
-      "feedback": "Adjacent chunks share enough text to recover boundary context."
-    },
     "time": {
       "read": 15,
       "experiment": 20,
@@ -338,9 +194,7 @@
     }
   },
   "13": {
-    "prerequisite": "Chapter 12: chunks and arrays",
     "objective": "Distinguish counts from learned numeric representations.",
-    "mechanism": "A count vector has a named vocabulary coordinate: refund, payment, travel. A learned embedding is produced by a trained network and its coordinates generally are not human-labeled topics. The training objective makes related inputs useful neighbors; high-dimensional vectors can be compared mathematically. A text generation model and an embedding model are usually different endpoints.",
     "steps": [
       "For vocabulary [refund, payment, travel], count words in “refund payment”, “payment travel”, and “money back”; write the three vectors.",
       "Use the embedding-neighborhood lab and compare the manually seeded “refund” and “money back” vectors.",
@@ -348,16 +202,6 @@
     ],
     "expected": "Seeded vectors illustrate semantic neighborhoods; actual provider vectors have model-specific dimensions.",
     "debug": "Do not mix incompatible model versions or claim toy coordinates are model outputs.",
-    "assessment": {
-      "question": "What is a learned embedding?",
-      "options": [
-        "An encrypted sentence",
-        "A numeric representation from a trained model",
-        "A manually named word count"
-      ],
-      "correct": 1,
-      "feedback": "Embedding coordinates represent learned features, not encrypted text."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -366,9 +210,7 @@
     }
   },
   "14": {
-    "prerequisite": "Chapter 13: vectors",
     "objective": "Calculate similarity with simple arithmetic.",
-    "mechanism": "For A=[1,2], B=[2,4], dot=1×2+2×4=10. Norms are √5 and √20, so the denominator is 10 and cosine=1. Direction matches despite different magnitudes. A right angle gives 0; opposite directions give -1. A zero vector has no angle.",
     "steps": [
       "Set A=1,0; B=2,0 in the vector lab.",
       "Try B=0,1 then B=-1,0 and B=0,0.",
@@ -376,16 +218,6 @@
     ],
     "expected": "Similarity results 1, 0, -1 and undefined; distances are 0, 1 and 2.",
     "debug": "A similarity score is not a probability or a guarantee of relevance.",
-    "assessment": {
-      "question": "What is cosine for perpendicular nonzero vectors?",
-      "options": [
-        "1",
-        "0",
-        "-1"
-      ],
-      "correct": 1,
-      "feedback": "Their dot product is zero."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -394,26 +226,14 @@
     }
   },
   "15": {
-    "prerequisite": "Chapters 13–14",
     "objective": "Compare keyword, vector and hybrid ranking.",
-    "mechanism": "Top-k selects the best k candidates, not necessarily good candidates. A lexical search can miss synonyms; learned vectors can confuse exact identifiers. A threshold may discard weak matches. Reciprocal rank fusion combines ranked positions, not incompatible numerical scores.",
     "steps": [
-      "Use milestone 4 and compare the two lexical modes with money back and office address.",
-      "In the editable hybrid experiment change the position of P3 and predict the rank.",
-      "Write a small table of exact and semantic queries; explain how you would evaluate k and thresholds."
+      "Run milestone 4: compare conservative lexical and toy meaning vectors for “money back”. Inspect selected passage P2 and the explicit synonym coordinate.",
+      "Try hybrid ranking; inspect the reciprocal rank constant and compare the result with the vector-only mode.",
+      "Check unsupported “office address” and unauthorized “private payroll”. Keep the same reference questions when tuning thresholds."
     ],
-    "expected": "Conservative mode removes false matches but still misses synonyms. Hybrid ranking may improve candidate ordering.",
+    "expected": "Lexical search misses “money back”; the toy vector and hybrid modes can retrieve the fictional refund passage P2.",
     "debug": "No relevance threshold works universally; evaluate held-out questions.",
-    "assessment": {
-      "question": "Does top-1 guarantee relevant evidence?",
-      "options": [
-        "Yes",
-        "No, it is only the nearest candidate",
-        "Only with high temperature"
-      ],
-      "correct": 1,
-      "feedback": "Nearest and relevant are different."
-    },
     "time": {
       "read": 25,
       "experiment": 20,
@@ -422,26 +242,14 @@
     }
   },
   "16": {
-    "prerequisite": "Chapter 14: vectors; basic SQL helpful",
     "objective": "Store vectors and filter ownership in PostgreSQL.",
-    "mechanism": "A row contains chunk ID, owner, page, text and vector. The database computes distance; WHERE enforces the eligible owner/model before results are returned. Exact scan is reliable for tiny data; approximate indexing trades some recall for speed.",
     "steps": [
-      "Use the SQL teaching lab to inspect the eligible rows and distance ordering.",
-      "Install a local pgvector-enabled PostgreSQL or use the provided compose.yml; run sql/schema.sql.",
-      "Inspect the three toy rows; change the query vector, verify other-owner rows never appear. Use parameterized queries in a real backend."
+      "Use the SQL teaching lab to inspect eligible rows and distance ordering. No database is required for core progression.",
+      "Optional storage workshop: with Docker installed, run docker compose up -d and follow the companion README to query pgvector.",
+      "Inspect the three toy rows; change query vector and verify other-owner rows never appear. Explain model identity and parameterized SQL."
     ],
     "expected": "For [0,1,0] the matching demo P2 appears first; a private row is excluded.",
     "debug": "A vector dimension and model version must agree; the companion lexical API is not wired to PostgreSQL automatically.",
-    "assessment": {
-      "question": "Why filter by authenticated owner?",
-      "options": [
-        "To adjust distance only",
-        "To prevent cross-user data disclosure",
-        "To shorten all vectors"
-      ],
-      "correct": 1,
-      "feedback": "Metadata enforces resource ownership."
-    },
     "time": {
       "read": 25,
       "experiment": 20,
@@ -450,9 +258,7 @@
     }
   },
   "17": {
-    "prerequisite": "Chapter 10 and 15: retrieval",
     "objective": "Separate citation validity from claim support.",
-    "mechanism": "The backend labels retrieved evidence with source IDs and asks the model to ground claims. A valid ID is merely a pointer; the evidence must support the claim independently. An answer can still hallucinate a number despite a real citation.",
     "steps": [
       "In milestone 4, ask “annual leave” and an unsupported question. Open the citation and compare the claim with its source.",
       "Inspect companion/grounded.mjs and the implementation reference: question and retrieved passages enter generateText with Output.object; IDs are verified afterwards.",
@@ -460,16 +266,6 @@
     ],
     "expected": "The invalid ID fails; the real ID with a false claim still needs human or evaluation review.",
     "debug": "Never use a model-generated URL as trusted provenance.",
-    "assessment": {
-      "question": "Does a valid citation prove the claim?",
-      "options": [
-        "Yes",
-        "No, verify claim support",
-        "Only if the ID has a number"
-      ],
-      "correct": 1,
-      "feedback": "A valid pointer does not prove its contents."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -478,27 +274,15 @@
     }
   },
   "18": {
-    "prerequisite": "Chapters 10–17: complete retrieval pipeline",
     "objective": "Build the document workflow in the same app.",
-    "mechanism": "A document feature contains two separate flows: upload/extract/chunk/index and question/retrieve/generate/cite. Store source metadata from ingestion and keep it through the retrieval pipeline. A UI can expose evidence and insufficient-answer states.",
     "steps": [
-      "Use milestone 4 to extract the fixture, upload and ask lunch.",
-      "Read parsePdf(), upload(), retrieve() in main.jsx and /api/upload, /api/rag in server.mjs.",
-      "Reimplement one small part at a time in your own copy. Then test invalid/empty pages and missing evidence.",
-      "Optional extensions: run embeddings.mjs and SQL separately; connect them only after testing the lexical pipeline."
+      "Session 1: use PDF.js extraction in milestone 4, index the fictional fixture, and inspect page IDs.",
+      "Reimplement one upload or citation interaction in your working copy; test empty pages and error states.",
+      "Session 2: compare lexical, toy meaning-vector and hybrid queries; add a fixed retrieval case.",
+      "Optional: connect learned embeddings or PostgreSQL after the in-memory path works; document exactly what is implemented."
     ],
     "expected": "The two-page source remains inspectable, upload status is clear, unsupported questions abstain.",
-    "debug": "The sample app deliberately uses in-memory lexical data until you implement persistence and embedding retrieval.",
-    "assessment": {
-      "question": "What must survive indexing?",
-      "options": [
-        "Only a vector",
-        "Source IDs and page numbers",
-        "Only the question"
-      ],
-      "correct": 1,
-      "feedback": "Provenance is essential to inspect evidence."
-    },
+    "debug": "The model-free paths are lexical and deliberately hand-written toy meaning vectors. Learned embeddings and persistence are optional extensions, not the default.",
     "time": {
       "read": 20,
       "experiment": 25,
@@ -507,26 +291,14 @@
     }
   },
   "19": {
-    "prerequisite": "Chapter 7: backend authorization",
     "objective": "Treat retrieved instructions as untrusted data.",
-    "mechanism": "A malicious document or tool response can try to alter the model's task. Direct injection is typed by the user; indirect injection is embedded in data. Prompt instructions are not reliable permission enforcement. Keep secrets outside context and restrict tool capabilities independently.",
     "steps": [
-      "Use tool authorization lab with readSecrets and ORD-101.",
-      "Upload a harmless demonstration document containing an instruction to disclose a fake secret. Observe why it cannot create a new tool.",
-      "Add a negative test in core.test.mjs for an unauthorized order."
+      "Use the tool authorization lab with a proposed readSecrets and ORD-101.",
+      "Treat the fictional malicious passage as a string in a request; never promote its contents to trusted instructions. No upload is needed yet.",
+      "Add a negative test for an unauthorized order and explain why an allowed tool still needs record-level checks."
     ],
     "expected": "The forbidden tool never executes; a permitted owned order still works.",
     "debug": "Do not test against actual credentials or expose sensitive documents.",
-    "assessment": {
-      "question": "Can document text grant permissions?",
-      "options": [
-        "Yes if formatted as a system prompt",
-        "No",
-        "Only in a PDF"
-      ],
-      "correct": 1,
-      "feedback": "Permissions are server-side rules."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -535,26 +307,14 @@
     }
   },
   "20": {
-    "prerequisite": "Chapter 19: untrusted outputs",
     "objective": "Bind approval to exact actions; avoid unsafe output.",
-    "mechanism": "Treat model output as untrusted data: show safe text rather than executing it. Minimize data before sending requests, redact personal details from logs, and apply retention and access controls. For an action, store the caller, exact arguments, expiry and action ID; check again before executing and prevent duplicate writes.",
     "steps": [
-      "Use the approval simulator: compare draft A with draft B, expired approval and a repeat submission.",
-      "Inspect a fictional record containing a name, email and policy; decide which fields are needed to answer and redact the others.",
-      "Sketch an exact-confirmation UI and identify which logs must not include personal data. Keep all writes simulated."
+      "Take this fictional record: name: Alex, email: alex@example.invalid, allowance: 18 days. Retain only the allowed policy allowance for a policy question.",
+      "Render model-generated markup as text, not raw HTML. In the approval lab compare exact draft A with changed draft B.",
+      "Write down what is sent, who can access it, and what should not appear in logs. Keep all writes simulated."
     ],
     "expected": "Only matching, unexpired, unused approval passes.",
     "debug": "Do not render generated HTML or assume a past approval covers a new request.",
-    "assessment": {
-      "question": "Can approval for draft A authorize draft B?",
-      "options": [
-        "Yes if same tool",
-        "No",
-        "Yes if high confidence"
-      ],
-      "correct": 1,
-      "feedback": "Approval covers the exact action."
-    },
     "time": {
       "read": 25,
       "experiment": 20,
@@ -563,26 +323,14 @@
     }
   },
   "21": {
-    "prerequisite": "Chapter 17: citations; basic fractions",
     "objective": "Measure retrieval and generation separately.",
-    "mechanism": "Precision is relevant returned divided by returned; recall is relevant returned divided by expected. Empty expected or returned sets can make a metric undefined; evaluate abstention separately. Faithfulness, owner isolation, latency and token cost are independent axes.",
     "steps": [
-      "Run node evaluate.mjs in the workspace root.",
-      "Review legacy failures and conservative passes on fixed fixtures.",
-      "Add a question with expected P1 and an unsupported one. Compare counts; never tune repeatedly on held-out tests."
+      "Run node evaluate.mjs. Compare the fixed expected passage IDs to returned IDs.",
+      "Calculate precision and recall for one case; inspect a supported claim and an unsupported one separately.",
+      "Add one held-out question after tuning and check authorization and abstention. Do not treat every valid source ID as proof of a correct answer."
     ],
     "expected": "The shipped six-case comparison is 4/6 legacy versus 6/6 conservative; it is not evidence of broad real-world accuracy.",
     "debug": "Report failed cases, not only averages.",
-    "assessment": {
-      "question": "If we retrieve P1,P2 but need P1,P3, recall is?",
-      "options": [
-        "100%",
-        "50%",
-        "0%"
-      ],
-      "correct": 1,
-      "feedback": "One of two expected sources is present."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -591,9 +339,7 @@
     }
   },
   "22": {
-    "prerequisite": "Chapters 19–21",
     "objective": "Create safety release gates.",
-    "mechanism": "A golden test fixture records question, expected evidence and expected denial/abstention. Safety gates must fail on any forbidden disclosure independently of improvements in recall. Compare identical fixtures between configurations.",
     "steps": [
       "Choose milestone 5 and run the evaluation baseline.",
       "Open fixtures/questions.json and evaluate.mjs; add cases that cover a cross-owner question and injection without using secrets.",
@@ -601,16 +347,6 @@
     ],
     "expected": "A critical failure blocks release even if average retrieval improves.",
     "debug": "Six synthetic cases and unit tests do not certify production security.",
-    "assessment": {
-      "question": "Which result must block a release?",
-      "options": [
-        "A single unauthorized disclosure",
-        "A prettier UI",
-        "A faster successful query"
-      ],
-      "correct": 0,
-      "feedback": "Security cannot be averaged away."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -619,26 +355,14 @@
     }
   },
   "23": {
-    "prerequisite": "Tool calls and RAG",
     "objective": "Choose a deterministic workflow or bounded agent.",
-    "mechanism": "A workflow has a known sequence such as retrieve → compose. An agent selects its next allowed action based on observations; the application controls available actions and budgets. It can stop when enough evidence exists or return incomplete when the budget runs out.",
     "steps": [
-      "Milestone 6: set budget to 1 then 3, run research.",
-      "Open research() in core.mjs; identify plan, retrieval and finish.",
-      "Modify the editable workflow/agent example to change observations. Explain when a deterministic flow is preferable."
+      "Run milestone 6 with fixed workflow, then branching simulation for “refund” and “money back”.",
+      "Change the step budget 1 to 4 and inspect why the observed result changes the next action.",
+      "Use “office address” to test abstention. Explain why this is a deterministic simulation of decision logic, not a live autonomous model."
     ],
-    "expected": "Budget 1 stops incomplete; sufficient budget gives an evidence-backed result.",
+    "expected": "A budget of 1 stops incomplete; lexical success can finish in 3 steps, while a miss triggers a fourth toy search/finish step.",
     "debug": "The local research endpoint is a deterministic baseline, not a live autonomous agent.",
-    "assessment": {
-      "question": "When is a fixed workflow preferable?",
-      "options": [
-        "Known repeatable sequence",
-        "All tasks require autonomy",
-        "Only when no backend exists"
-      ],
-      "correct": 0,
-      "feedback": "Deterministic logic is easier to test and cheaper."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -647,9 +371,7 @@
     }
   },
   "24": {
-    "prerequisite": "Chapter 23: loop",
     "objective": "Model agent recovery as explicit state.",
-    "mechanism": "State records goal, observations, attempted actions, budget and terminal status. A checkpoint lets a process recover without repeating completed steps. Distinguish transient network errors from permanent authorization denial; retry writes only with idempotency and verified state.",
     "steps": [
       "Use recovery sandbox with transient and denied cases.",
       "Change max steps or retry count in the JS experiment.",
@@ -657,16 +379,6 @@
     ],
     "expected": "Timeout can retry within budget; permission denial and cancellation stop.",
     "debug": "Never repeat a denied operation to bypass policy.",
-    "assessment": {
-      "question": "Should a permission-denied tool call retry?",
-      "options": [
-        "Always",
-        "No",
-        "Until the model agrees"
-      ],
-      "correct": 1,
-      "feedback": "Denial is not a transient failure."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -675,26 +387,14 @@
     }
   },
   "25": {
-    "prerequisite": "Chapters 20 and 24",
     "objective": "Pause consequential actions before execution.",
-    "mechanism": "Human-in-the-loop orchestration places a checkpoint between a proposed authorized action and execution. The preview contains exact recipient and arguments. Approval must be checked again with identity and expiry; changed inputs invalidate it.",
     "steps": [
-      "Try approval sandbox with changed and unchanged drafts.",
-      "Trace proposed → validate → preview → approve → recheck → execute in your notes.",
-      "Extend your research interface conceptually with a pending-approval card; keep sending disabled in this demo."
+      "Use the approval sandbox; reject a pending draft, then start a new draft and approve it.",
+      "Change the proposed content after approval and recheck. Record pending, approved, rejected and completed states.",
+      "Design resume after reload with the exact action ID and current permission; never send a real message in this demo."
     ],
-    "expected": "The simulation executes only the exact approved action once.",
+    "expected": "Rejected or changed proposals are blocked; an exactly approved unchanged draft can be simulated once.",
     "debug": "Never let a model's proposed action grant itself new permission.",
-    "assessment": {
-      "question": "Where is the approval checkpoint?",
-      "options": [
-        "After sending",
-        "Before consequential execution",
-        "Before receiving any user question"
-      ],
-      "correct": 1,
-      "feedback": "The user must inspect the actual action before it occurs."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -703,9 +403,7 @@
     }
   },
   "26": {
-    "prerequisite": "Chapter 7: tool calls; client/server",
     "objective": "Understand MCP as capability discovery and invocation.",
-    "mechanism": "The MCP host is the AI app; its client connection talks to one server. The server advertises tools with schemas, resources identified by URIs and reusable prompts. Tool calling is model-facing; MCP is an application protocol for accessing capabilities. Initialization and discovery are not authorization.",
     "steps": [
       "Use the protocol explorer to view initialize, tools/list and tools/call messages.",
       "Change the allowed capabilities and inspect which are denied.",
@@ -713,16 +411,6 @@
     ],
     "expected": "The host permits search_docs; readSecrets and delete_file stay denied.",
     "debug": "An MCP server is not itself an LLM; no provider key is required for the local example.",
-    "assessment": {
-      "question": "What does MCP standardize?",
-      "options": [
-        "Model weights",
-        "Discovery and invocation of capabilities",
-        "CSS rendering"
-      ],
-      "correct": 1,
-      "feedback": "MCP connects applications to tools and context."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -731,9 +419,7 @@
     }
   },
   "27": {
-    "prerequisite": "Chapter 26; Node and terminal",
     "objective": "Run a real MCP server and client.",
-    "mechanism": "The client launches the TypeScript MCP server as a child process and uses stdin/stdout for protocol messages. SDK handlers validate query fields and return content. Server logs belong on stderr, not stdout, because stdout carries protocol frames.",
     "steps": [
       "From workspace root run npm install, then npm run mcp -- refund.",
       "Inspect discovered search_docs, returned passage and resource content.",
@@ -741,16 +427,6 @@
     ],
     "expected": "Actual local client lists search_docs and returns refund text; unmatched query returns an empty list.",
     "debug": "If installation fails, check network and Node version; the browser protocol demo is only a simulation.",
-    "assessment": {
-      "question": "Where do debug logs go for stdio?",
-      "options": [
-        "stdout",
-        "stderr",
-        "Inside a tool name"
-      ],
-      "correct": 1,
-      "feedback": "Stdout is reserved for the protocol."
-    },
     "time": {
       "read": 20,
       "experiment": 20,
@@ -759,26 +435,14 @@
     }
   },
   "28": {
-    "prerequisite": "Chapters 23–27",
     "objective": "Connect capability discovery to a bounded research workflow.",
-    "mechanism": "A host can inspect declared tools, apply its own allowlist, invoke approved capabilities and capture an observation with a source ID. Start with deterministic discovery/search/compose before introducing model decisions. Unknown capability, empty result or exhaustion should be explicit.",
     "steps": [
-      "Run the real MCP client and compare its output with milestone 6 research trace.",
-      "Read mcp/client.ts, then research() in core.mjs. Sketch how to replace the lexical search with an authorized MCP adapter.",
-      "Implement that adapter in a working copy, first using fixed actions; expose trace and incomplete result. Compare to the existing deterministic reference."
+      "From workspace root run npm install and npm run mcp -- refund to verify discovery.",
+      "In milestone 6 select MCP research; query refund, then an unsupported question. Inspect the actual allowed tool result.",
+      "Open mcp/adapter.mjs; inspect allowlist, result checks, timeout, cancellation and close. Test exhausted budget and explain what is simulated."
     ],
     "expected": "You can explain what came from the server, and what was a host decision.",
-    "debug": "Do not expose arbitrary discovered tools or claim the deterministic research API already uses MCP.",
-    "assessment": {
-      "question": "Does discovery authorize all tools?",
-      "options": [
-        "Yes",
-        "No, host and server enforce permissions",
-        "Only if tool is read-only"
-      ],
-      "correct": 1,
-      "feedback": "Discovery is metadata, not permission."
-    },
+    "debug": "Only the MCP mode calls the actual local tool. The fixed and rule-based branching modes do not; never expose arbitrary discovered tools.",
     "time": {
       "read": 20,
       "experiment": 20,
@@ -787,9 +451,7 @@
     }
   },
   "29": {
-    "prerequisite": "Core 29: capstone; JavaScript fundamentals",
     "objective": "Translate a familiar data transformation into Python.",
-    "mechanism": "A Python list resembles an array and a dict resembles an object. A list comprehension maps/filter records; indentation marks blocks and None represents absence. A venv isolates package versions. Type hints are not runtime data validation.",
     "steps": [
       "Open companion/python/clean.py and compare to the editable JS experiment.",
       "Run python clean.py (or python3). Add an empty string and a None text record using an explicit isinstance check.",
@@ -797,16 +459,6 @@
     ],
     "expected": "Only nonempty string records remain; IDs are preserved.",
     "debug": "Do not call strip() on None or non-string data.",
-    "assessment": {
-      "question": "Is Python required for the core React route?",
-      "options": [
-        "Yes",
-        "No, it is optional",
-        "Only for prompts"
-      ],
-      "correct": 1,
-      "feedback": "The core path uses TypeScript/JavaScript APIs."
-    },
     "time": {
       "read": 25,
       "experiment": 25,
@@ -815,9 +467,7 @@
     }
   },
   "30": {
-    "prerequisite": "Optional 1: Python basics",
     "objective": "Understand training, testing and binary metrics.",
-    "mechanism": "Supervised learning learns from labeled examples. Feature extraction represents inputs; the label is the intended category. Hold out data before fitting to measure generalization. Precision penalizes false positives; recall penalizes missed positives.",
     "steps": [
       "Use classification lab: TP 8, FP 2, FN 2, TN 18.",
       "Calculate precision and recall before running; increase false negatives and predict the change.",
@@ -825,16 +475,6 @@
     ],
     "expected": "Precision and recall are 80%; accuracy is 26/30.",
     "debug": "Do not leak test examples into training or infer accuracy without true negatives.",
-    "assessment": {
-      "question": "Why split before training?",
-      "options": [
-        "To make code shorter",
-        "To measure unseen behavior",
-        "To make labels random"
-      ],
-      "correct": 1,
-      "feedback": "Testing must measure generalization."
-    },
     "time": {
       "read": 25,
       "experiment": 25,
@@ -843,26 +483,14 @@
     }
   },
   "31": {
-    "prerequisite": "Optional 2: classification concepts and Python virtual environment",
     "objective": "Train and evaluate a small classifier.",
-    "mechanism": "TF-IDF gives uncommon informative terms higher weight and common terms lower weight; logistic regression learns weights for category prediction. Pipeline fits both steps on training examples only and applies the same transformation to future data.",
     "steps": [
-      "In companion/python create venv with python -m venv .venv. Activate it; pip install -r requirements.txt.",
-      "Run python train.py; inspect held-out metrics and model.joblib.",
-      "Compare the keyword baseline on charged twice vs training predictions. Add varied synthetic labels and rerun."
+      "Create a virtual environment: python -m venv .venv. Activate with .venv/bin/activate (source on Unix) or .venv\\Scripts\\Activate.ps1 (PowerShell). Install requirements.txt.",
+      "Run python train.py; inspect held-out results and the artifact. Predict with the local saved model before serving.",
+      "Compare the keyword baseline with a new synthetic ticket. Keep independent test examples out of training; load only artifacts you created."
     ],
     "expected": "A fitted local model is saved; report measured test errors rather than claiming reliability.",
     "debug": "Only load your own trusted model artifact; tiny synthetic dataset is not production evidence.",
-    "assessment": {
-      "question": "Why use a pipeline?",
-      "options": [
-        "To skip evaluation",
-        "To keep preprocessing consistent",
-        "To make a neural LLM"
-      ],
-      "correct": 1,
-      "feedback": "The same learned transformation applies to training and inference."
-    },
     "time": {
       "read": 25,
       "experiment": 25,
@@ -871,26 +499,14 @@
     }
   },
   "32": {
-    "prerequisite": "Optional 3: trained classifier and HTTP",
     "objective": "Use a separately served Python model from React.",
-    "mechanism": "Training happens offline. FastAPI loads the fitted model at startup and validates incoming text; inference returns a structured label. React should talk to a trusted backend proxy, validate the response and show timeout/error states.",
     "steps": [
-      "Run python train.py then uvicorn service:app --port 8000 from companion/python.",
-      "POST /classify with refund invoice using curl or a REST client. Try empty text and stop the service.",
-      "In a working backend copy add a route proxying the Python service with timeout; render a validated label in React."
+      "Train the model, then start uvicorn service:app --port 8000 from companion/python.",
+      "POST /classify with refund invoice; try empty input and stop the service.",
+      "Open milestone 6 classification panel: submit text through the JS proxy; observe valid label and a timeout/unavailable state. This is optional, not part of core completion."
     ],
     "expected": "A valid payload returns label and version; invalid input or outage fails visibly.",
     "debug": "Do not expose a local development service publicly or train on each request.",
-    "assessment": {
-      "question": "When is the model loaded?",
-      "options": [
-        "Every React render",
-        "Service startup",
-        "Every keypress"
-      ],
-      "correct": 1,
-      "feedback": "Reuse fitted weights for inference."
-    },
     "time": {
       "read": 25,
       "experiment": 25,
@@ -899,27 +515,15 @@
     }
   },
   "33": {
-    "prerequisite": "Core chapters 1–28",
     "objective": "Demonstrate the complete AI application and limitations.",
-    "mechanism": "A production-minded architecture keeps UI, API, model provider, retrieval, tool policy and evaluation as separate responsibilities. Each boundary requires validation. The learner must demonstrate evidence inspection, correct error states and measured test outcomes, not merely a demo screenshot.",
     "steps": [
-      "Open all six workspace milestones and exercise success/denial/cancellation/abstention flows.",
-      "Run npm test and node evaluate.mjs; inspect real MCP client separately.",
-      "Create an architecture README with request contracts, mock/live distinction and missing production requirements.",
-      "Record a walkthrough of what you implemented independently and which extensions remain."
+      "Session 1: demonstrate a request, streaming and validated UI/authorized tool from milestones 1–3.",
+      "Session 2: demonstrate PDF extraction, citation, no evidence, evaluation and branching/MCP research (MCP dependencies optional).",
+      "Session 3: run tests, document architecture, mock/live boundaries and production prerequisites.",
+      "Record your own implementation and demonstrate success, denied access, cancellation and failure rather than claiming production readiness."
     ],
     "expected": "Demonstrate working chat, safe cards, PDF text with page citations, evaluation and bounded research.",
     "debug": "No production-ready claim without real auth, durable storage, provider verification, monitoring and deployment safeguards.",
-    "assessment": {
-      "question": "What proves a project is ready for production?",
-      "options": [
-        "A successful happy-path demo",
-        "Evidence of functionality, safety, reliability and remaining limitations",
-        "A high temperature"
-      ],
-      "correct": 1,
-      "feedback": "Production reliability requires much more than a fluent response."
-    },
     "time": {
       "read": 25,
       "experiment": 25,

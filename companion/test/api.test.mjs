@@ -35,6 +35,14 @@ test('localhost mock API integration', {timeout:15000},async t=>{
  const legacy=(await post('rag',{question:'What is the office address?',baseline:'legacy'})).data;
  assert.equal(legacy.answer.abstained,false);
  assert.equal((await post('research',{question:'refund',budget:1})).data.stop,'budget exhausted');
+ const toy=(await post('rag',{question:'money back',baseline:'toy'})).data;
+ assert.equal(toy.answer.citations[0],'P2');
+ const branching=(await post('research',{question:'money back',budget:4,researchMode:'branching'})).data;
+ assert.equal(branching.trace[2].action,'alternate search');
+ assert.deepEqual(branching.answer.citations,['P2']);
+ const multi=(await post('assistant',{question:'Check ORD-101 and ORD-999'})).data;
+ assert.equal(multi.toolCalls.length,2);
+ assert.equal(multi.toolCalls[1].error,'Order unavailable');
 });
 
 import {modelMessages,sdkRequest} from '../model-input.mjs';
@@ -57,6 +65,6 @@ test('grounded model receives only labeled evidence and validates citation IDs',
  assert.deepEqual(good,{text:'18 days',citations:['P1'],abstained:false});
  assert.equal((await groundedAnswer('unknown',[],async()=>{calls++})).abstained,true);
  assert.equal(calls,1);
- assert.equal((await groundedAnswer('leave?',evidence,async()=>({text:'bad',citations:['P99'],abstained:false}))).abstained,true);
- assert.equal((await groundedAnswer('leave?',evidence,async()=>{throw Error('provider unavailable')})).abstained,true);
+ await assert.rejects(groundedAnswer('leave?',evidence,async()=>({text:'bad',citations:['P99'],abstained:false})));
+ await assert.rejects(groundedAnswer('leave?',evidence,async()=>{throw Error('provider unavailable')}));
 });

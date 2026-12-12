@@ -76,6 +76,15 @@ function ApprovalLab(){
  return <Panel title="Exact action approval" description="Simulated confirmation; no real messages are sent. Approval was granted for Draft A only."><label>Proposed draft<select value={draft} onChange={e=>setDraft(e.target.value)}><option>Draft A</option><option>Draft B</option></select></label><label>Decision<select value={decision} onChange={e=>setDecision(e.target.value)}><option>approve</option><option>reject</option></select></label><label className="inline-check"><input type="checkbox" checked={expired} onChange={e=>setExpired(e.target.checked)}/> Approval expired</label><label className="inline-check"><input type="checkbox" checked={used} onChange={e=>setUsed(e.target.checked)}/> Already executed</label>
  <div className="message-stack"><div>Proposed: {draft}</div><div>Approval: Draft A · demo user</div><div className={allowed?'ok':'bad'}>{allowed?'Allowed (simulation only)':'Blocked: '+(decision==='reject'?'rejected':draft!=='Draft A'?'arguments changed':expired?'expired':'already used')}</div></div>{allowed&&<button onClick={()=>setUsed(true)}>Simulate execution once</button>}</Panel>
 }
+function ApprovalFlowLab(){
+ const [draft,setDraft]=useState('Request: confirm annual leave policy'),[status,setStatus]=useState<'editing'|'pending'|'approved'|'rejected'|'completed'>('editing'),[preview,setPreview]=useState('');
+ const valid=status==='approved'&&draft===preview;
+ return <Panel title="Pause, review, resume" description="A deterministic snapshot of an exact action. No real message is sent.">
+ <label>Proposed draft<textarea value={draft} onChange={e=>setDraft(e.target.value)} disabled={status==='completed'}/></label>
+ <div className="actions"><button disabled={!draft.trim()||status==='completed'} onClick={()=>{setPreview(draft);setStatus('pending')}}>Request approval</button><button disabled={status!=='pending'||draft!==preview} onClick={()=>setStatus('approved')}>Approve exact preview</button><button disabled={status!=='pending'} onClick={()=>setStatus('rejected')}>Reject</button><button disabled={!valid} onClick={()=>setStatus('completed')}>Resume (simulate once)</button><button onClick={()=>{setStatus('editing');setPreview('')}}>New run</button></div>
+ <Result value={{state:status,preview:preview||'none',currentDraft:draft,executionAllowed:valid,reason:status==='completed'?'Already executed':status==='rejected'?'Human rejected':draft!==preview&&status!=='editing'?'Draft changed: request fresh approval':status==='approved'?'Exact approval matches':'Awaiting approval'}}/>
+ <p>In a real service, persist the action ID, exact preview, current identity and execution result on the server.</p></Panel>
+}
 function ProtocolLab(){
  const [step,setStep]=useState(1),[tool,setTool]=useState('search_docs'),[query,setQuery]=useState('refund');
  const messages=[{method:'initialize',params:{clientInfo:{name:'course-host'},protocolVersion:'negotiated by SDK'}},{method:'tools/list',params:{}},{method:'tools/call',params:{name:tool,arguments:{query}}}];
@@ -93,5 +102,5 @@ function DecisionLab({id}:{id:number}){
 }
 export function ConceptLab({id}:{id:number}){
  if(id===1)return <TokenLab/>;if(id===2)return <MessageLab/>;if(id===5||id===6)return <SchemaLab render={id===6}/>;
- if(id===11)return <ExtractionLab/>;if(id===13)return <EmbeddingLab/>;if([10,15,18].includes(id))return <RetrievalLab/>;if(id===16)return <SqlLab/>;if(id===20||id===25)return <ApprovalLab/>;if([26,27,28].includes(id))return <ProtocolLab/>;if(id===24)return <RecoveryLab/>;return <DecisionLab id={id}/>;
+ if(id===11)return <ExtractionLab/>;if(id===13)return <EmbeddingLab/>;if([10,15,18].includes(id))return <RetrievalLab/>;if(id===16)return <SqlLab/>;if(id===20)return <ApprovalLab/>;if(id===25)return <ApprovalFlowLab/>;if([26,27,28].includes(id))return <ProtocolLab/>;if(id===24)return <RecoveryLab/>;return <DecisionLab id={id}/>;
 }

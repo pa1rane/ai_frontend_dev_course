@@ -20,3 +20,37 @@ test('conservative retrieval abstains on unsupported natural questions',()=>{
 test('citations and abstention cannot contradict each other',()=>{
   assert.equal(citations({abstained:true,citations:['P1']},seed),false);
 });
+import {toyMeaningSearch,hybridSearch} from '../retrieval.mjs';
+import {runBoundedResearch} from '../research.mjs';
+test('toy meaning vectors bridge refund paraphrase with explicit limits',()=>{
+ assert.equal(search(seed,'money back','demo').length,0);
+ assert.equal(toyMeaningSearch(seed,'money back','demo')[0].id,'P2');
+ assert.equal(hybridSearch(seed,'money back','demo')[0].id,'P2');
+ assert.equal(toyMeaningSearch(seed,'office address','demo').length,0);
+ assert.equal(toyMeaningSearch(seed,'payroll','demo').length,0);
+});
+test('branching simulation chooses next step based on observed evidence',async()=>{
+ const direct=await runBoundedResearch({rows:seed,query:'refund',owner:'demo',budget:4});
+ assert.equal(direct.trace.length,3);
+ const alternate=await runBoundedResearch({rows:seed,query:'money back',owner:'demo',budget:4});
+ assert.equal(alternate.trace.length,4);
+ assert.equal(alternate.answer.citations[0],'P2');
+ const limited=await runBoundedResearch({rows:seed,query:'money back',owner:'demo',budget:2});
+ assert.equal(limited.stop,'budget exhausted');
+ const missing=await runBoundedResearch({rows:seed,query:'office address',owner:'demo',budget:4});
+ assert.equal(missing.answer.abstained,true);
+});
+test('bounded MCP read adapter interface handles results, errors and cancellation',async()=>{
+ const good=await runBoundedResearch({rows:seed,query:'refund',owner:'demo',budget:3,mode:'mcp',searchMcp:async()=>[{id:'P2',text:'Refunds take five days.'}]});
+ assert.deepEqual(good.answer.citations,['P2']);
+ const bad=await runBoundedResearch({rows:seed,query:'refund',owner:'demo',budget:3,mode:'mcp',searchMcp:async()=>{throw Error('tool error')}});
+ assert.equal(bad.stop,'tool error');
+ const ac=new AbortController();ac.abort();
+ const cancelled=await runBoundedResearch({rows:seed,query:'refund',owner:'demo',budget:3,mode:'mcp',searchMcp:async()=>{throw Error('must not reach')},signal:ac.signal});
+ assert.equal(cancelled.stop,'cancelled');
+});
+test('incomplete research does not present a finished answer',async()=>{
+ const incomplete=await runBoundedResearch({rows:seed,query:'refund',owner:'demo',budget:2});
+ assert.equal(incomplete.stop,'budget exhausted');
+ assert.equal(incomplete.answer.abstained,true);
+});

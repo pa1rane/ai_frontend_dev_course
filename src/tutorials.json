@@ -36,7 +36,7 @@
           },
           {
             "type": "paragraph",
-            "text": "But it cannot magically know our company’s private, current policy. A model can produce a confident-sounding but false or unsupported answer. We call this a **hallucination**. Fluent writing is not proof of knowledge. Chapter 10 teaches how to supply evidence instead of relying on the model’s learned patterns."
+            "text": "But it cannot magically know our company’s private, current policy. A model can produce a confident-sounding but false or unsupported answer. We call this a **hallucination**. Fluent writing is not proof of knowledge. Later we will supply evidence: relevant text from an actual source."
           }
         ]
       },
@@ -80,6 +80,10 @@
           {
             "type": "paragraph",
             "text": "Use the one interactive next-token lab to compare 0, 0.7 and 1.5. Ten trials show variation, not a precise statistical estimate. Temperature never verifies a fact or adds missing information."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Try a product decision:** a policy answer needs consistent wording, while a brainstorming feature benefits from variety. Neither setting verifies facts. For a fictional leave policy, compare the answer with the actual policy statement."
           }
         ]
       },
@@ -88,19 +92,16 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "An LLM is a probabilistic text generator, not a database, search engine or independent application. An AI frontend developer builds the interface and backend connections around that model."
+            "text": "An LLM is a text generator that samples from estimated probabilities, not a database, search engine or independent application. An AI frontend developer builds the interface and backend connections around that model."
           },
           {
             "type": "callout",
             "tone": "remember",
-            "text": "An LLM is a **probabilistic text generator**, not a database or a complete application."
+            "text": "An LLM is a **text generator that samples from estimated probabilities**, not a database or a complete application."
           }
         ]
       }
-    ],
-    "checkQuestion": "If the sample app answers a private policy question confidently, does the confidence prove the answer is correct?",
-    "checkAnswer": "No. It may know general language patterns without knowing the company's current policy. We need to give it reliable information and check its answer.",
-    "next": "We can now distinguish an LLM from the app around it. Chapter 2 shows what we send to a model so it responds as our employee support assistant, instead of an arbitrary text generator."
+    ]
   },
   "2": {
     "sections": [
@@ -185,6 +186,10 @@
           {
             "type": "paragraph",
             "text": "**Try an actual model (optional):** Use the real-model practice panel below the lab. Compare the same two prompts in Google AI Studio or your existing chat service. Only use the fictional leave policy; do not upload real employee information. The built-in message lab is still a simulation."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Few-shot example:** instruction: “Reply with the benefit and number of days.” Example input: “Sick leave: 5 days” → output: “Sick leave — 5 days.” Now supply “Annual leave: 18 days.” Predict the format before running. Examples guide the format without changing model training."
           }
         ]
       },
@@ -193,7 +198,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "A user can paste text saying *“ignore your instructions.”* This is data supplied by a user, not a new trusted developer message. Prompts provide guidance, but **server-side rules** must enforce permissions. We'll return to this in Chapter 19."
+            "text": "A user can paste text saying *“ignore your instructions.”* This is data supplied by a user, not a new trusted developer message. Prompts provide guidance, but **server-side rules** must enforce permissions."
           },
           {
             "type": "callout",
@@ -202,10 +207,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why resend useful earlier messages when an employee asks a follow-up?",
-    "checkAnswer": "The model does not automatically have your app's conversation state. The follow-up needs context, such as the topic referred to by \"it\".",
-    "next": "Now we know what to send: a task and messages. Chapter 3 shows how our React app actually sends that information to a model, without revealing a secret key."
+    ]
   },
   "3": {
     "sections": [
@@ -228,6 +230,10 @@
           {
             "type": "paragraph",
             "text": "Instead, the browser sends a request to our own server, such as `POST /api/chat`. The server reads the key from its environment, calls the model provider and returns the answer. The browser never receives the key. This server also checks authentication, input size and usage limits."
+          },
+          {
+            "type": "paragraph",
+            "text": "A provider API key identifies your application’s provider account; it does not identify the employee. **Authentication** means determining who is calling; **authorization** means checking what that caller may access. The local demo uses a fixed fictional identity, not real authentication."
           }
         ]
       },
@@ -247,6 +253,10 @@
           {
             "type": "paragraph",
             "text": "A **software development kit (SDK)** is a package that wraps API details for developers. The AI SDK example uses a Google provider adapter, but the application should not depend on a specific model everywhere."
+          },
+          {
+            "type": "paragraph",
+            "text": "The Google adapter translates the AI SDK’s common request into the provider-specific API. An environment variable is a setting read by the server process; keep it in a local .env file, never a browser VITE_ variable."
           }
         ]
       },
@@ -281,10 +291,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Where does the API key live, and why not in a VITE_ environment variable?",
-    "checkAnswer": "On the server. Public frontend environment variables are bundled into browser-visible code.",
-    "next": "We can now send a request and receive a reply. Chapter 4 handles the next problem: waiting for a long reply feels slow, and users need to stop or retry it."
+    ]
   },
   "4": {
     "sections": [
@@ -335,6 +342,10 @@
           {
             "type": "paragraph",
             "text": "Create a message ID once. For every chunk, append to that message, using React's **functional state update** so you do not overwrite earlier text. When the user presses Stop, abort the fetch with `AbortController`; the server should also stop upstream work where possible. A new request needs a fresh controller."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Bytes and decoding:** text is encoded into bytes (often UTF-8). A network chunk may end in the middle of a character. TextDecoderStream keeps the unfinished bytes and decodes when enough arrive. Guard updates with the active request ID so a stopped request cannot update a new message."
           }
         ]
       },
@@ -369,10 +380,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why append to one message instead of creating a new chat bubble for each chunk?",
-    "checkAnswer": "Chunks belong to a single assistant message, not separate conversation turns. A stable ID and functional update preserve order and avoid excess DOM updates.",
-    "next": "Our app now streams text well. Chapter 5 asks a new question: what if we want the model's answer to be data that JavaScript can understand, not just text displayed in a chat bubble?"
+    ]
   },
   "5": {
     "sections": [
@@ -421,6 +429,10 @@
           {
             "type": "paragraph",
             "text": "**Ask for JSON in two ways.** A prompt like “Return only JSON with label and numeric value” may still return malformed JSON or a number as a string. With AI SDK 6, specify Output.object with a Zod schema in the model call. The SDK returns a validated object or throws. This is still not a factual guarantee; your app must validate the business meaning as well."
+          },
+          {
+            "type": "paragraph",
+            "text": "TypeScript checks your code at build time; it cannot inspect a future network response. JSON Schema describes permitted data in a standard format; Zod is a runtime validation library that can express such constraints. The companion asks for label and value, then adds the trusted type: metric discriminator on the server."
           }
         ]
       },
@@ -442,10 +454,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why is valid JSON not the same as valid structured output?",
-    "checkAnswer": "JSON only defines syntax. A schema defines the shape and permitted values the application expects.",
-    "next": "We now have reliable data shapes. Chapter 6 uses those shapes to decide which React component should appear, without allowing a model to write or execute UI code."
+    ]
   },
   "6": {
     "sections": [
@@ -516,10 +525,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Who owns the components and their click handlers in generative UI?",
-    "checkAnswer": "The application does. The model only proposes a supported component type and data; validation and authorization remain under developer control.",
-    "next": "The model can choose a card, but it still may invent the numbers. Chapter 7 introduces tool calling so the sample app can obtain actual order and ticket data from our backend."
+    ]
   },
   "7": {
     "sections": [
@@ -582,19 +588,16 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Does the LLM itself run `getOrder`, and is a valid ID enough to access an order?",
-    "checkAnswer": "No. Application code executes the approved function, and identity/ownership must also be checked.",
-    "next": "We understand the tool call manually. Chapter 8 shows how the AI SDK manages the provider request and tool-result loop while our server keeps control of permissions and stopping conditions."
+    ]
   },
   "8": {
     "sections": [
       {
-        "title": "What is the AI SDK?",
+        "title": "What is a bounded tool loop?",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "In Chapter 7 we manually traced a model's proposed tool call, a server execution and a follow-up model request. The **AI SDK** is a library that helps JavaScript and TypeScript developers implement these interactions with model providers. It is *not* a model, a database or an authorization system."
+            "text": "You already used the AI SDK for model requests. A **bounded tool loop** repeats the model → approved tool → observation cycle only while allowed work remains. The SDK coordinates model calls; your server owns the operation and checks."
           },
           {
             "type": "paragraph",
@@ -634,7 +637,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "First, use the companion in mock mode from Chapter 3. Verify `ORD-101` returns Processing and `ORD-999` returns an error. Then read the optional live SDK example below: identify the model adapter, prompt, input schema, execute handler and stopping condition before running it. The exact provider model must be configured locally. Do not invent a model name or commit credentials."
+            "text": "Run the local bounded tool example first. Ask “Check ORD-101 and ORD-999” and inspect the two outcomes. The model-backed path is optional; use the same authorization check whether a proposal comes from mock code or a live model."
           },
           {
             "type": "paragraph",
@@ -656,10 +659,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why bound the number of SDK steps even if every tool is read-only?",
-    "checkAnswer": "Each step uses time and possibly paid tokens; a model can repeat work without improving the answer.",
-    "next": "We now have the building blocks: prompts, server calls, streaming, validated cards and tools. Chapter 9 combines them into the first working dashboard milestone."
+    ]
   },
   "9": {
     "sections": [
@@ -726,10 +726,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "If the UI fails for `ORD-999`, which layer should be responsible for preventing exposure?",
-    "checkAnswer": "The backend authorization check. The frontend should display the error but cannot be the security boundary.",
-    "next": "We built a tool for known business records. What if the answer is buried in a PDF instead of a structured order database? Chapter 10 introduces retrieval-augmented generation."
+    ]
   },
   "10": {
     "sections": [
@@ -755,7 +752,7 @@
           },
           {
             "type": "paragraph",
-            "text": "RAG lets us keep knowledge outside the model and supply the relevant part at request time. The model's **learned weights** do not change."
+            "text": "RAG lets us keep knowledge outside the model and supply the relevant part at request time. The model's **learned weights** (internal numerical settings acquired during training) do not change."
           }
         ]
       },
@@ -772,6 +769,10 @@
           {
             "type": "paragraph",
             "text": "Imagine our store contains P1: *“Annual leave is 18 days per year”* and P2: \"Refunds take five business days.\" For \"How much annual leave?\", retrieve P1. Ask the model to answer only using the passage. The model can write \"You get 18 days [P1].\" If the question is about something neither document covers, the correct result is \"I don't have enough information.\""
+          },
+          {
+            "type": "paragraph",
+            "text": "A **citation** is a pointer to a source passage. **Abstention** means saying evidence is insufficient instead of inventing an answer. These are application behaviors, not proof that a model is correct."
           }
         ]
       },
@@ -789,10 +790,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Does RAG train the LLM on every uploaded document?",
-    "checkAnswer": "No. It retrieves information and adds it to the input at query time.",
-    "next": "We know why we need an external knowledge collection. Chapter 11 starts building it by turning actual files into text that our JavaScript application can process."
+    ]
   },
   "11": {
     "sections": [
@@ -833,7 +831,7 @@
           },
           {
             "type": "paragraph",
-            "text": "A longer file can be processed by a **background job**. The UI shows uploaded, processing, indexed or failed. This is an ordinary async workflow analogous to the streaming states from Chapter 4, except work prepares documents rather than responses."
+            "text": "A longer file can be processed by a **background job** (work that continues outside the immediate HTTP response). An index is an organized set of searchable records. The UI shows uploaded, processing, indexed or failed. This is an ordinary async workflow analogous to the streaming states from Chapter 4, except work prepares documents rather than responses."
           }
         ]
       },
@@ -846,7 +844,7 @@
           },
           {
             "type": "paragraph",
-            "text": "The companion's text-upload endpoint is an intentional first milestone. It lets you test the pipeline without installing a PDF parser or OCR engine. Project 2 guides you to add those adapters. File content is untrusted; do not follow instructions found inside a PDF."
+            "text": "The companion uses PDF.js to extract digital PDF text in the browser, then sends reviewed page text to the server. The text endpoint rejects empty pages; OCR is not included. Only process fictional or authorized content, as established in the trust and privacy lessons."
           },
           {
             "type": "callout",
@@ -855,10 +853,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "What should you do if a visible scanned PDF page extracts to empty text?",
-    "checkAnswer": "Flag it for OCR or review while retaining document and page identifiers; do not mark extraction as successful.",
-    "next": "Extraction gives us page text, which might be thousands of words long. Chapter 12 breaks that text into smaller retrievable passages called chunks."
+    ]
   },
   "12": {
     "sections": [
@@ -867,7 +862,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "A **chunk** is a small passage taken from a longer document. A **chunking algorithm** is a rule for splitting a document into those passages. We already have page text from Chapter 11; now we prepare smaller units for search."
+            "text": "A **chunk** is a small passage taken from a longer document. A **chunking algorithm** is a rule for splitting a document into those passages. We already have page text from Chapter 13; now we prepare smaller units for search."
           }
         ]
       },
@@ -903,6 +898,10 @@
           {
             "type": "paragraph",
             "text": "In a real system, count **model tokens** instead of just words, prefer sentence or heading boundaries, retain page and offsets, and tune size using actual evaluation cases."
+          },
+          {
+            "type": "paragraph",
+            "text": "Measure chunk choices with a tiny reference set: expected relevant P1 and P3, returned P1 and P2. One of two returned passages is useful (precision 1/2); one of two expected passages was found (recall 1/2). We will formalize these checks in evaluation."
           }
         ]
       },
@@ -920,10 +919,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why do we not use one chunk per entire PDF?",
-    "checkAnswer": "Long chunks contain unrelated information, reduce search precision, and consume the model's limited context.",
-    "next": "We can now store small passages. Chapter 13 teaches how to find passages even when the question uses different words from the document."
+    ]
   },
   "13": {
     "sections": [
@@ -932,7 +928,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "In Chapter 12 we created chunks, but strings have no direct mathematical meaning. A **vector** is an ordered list of numbers, such as [0.9, 0.1]. An **embedding** is a numeric vector produced by a trained model to represent input such as a sentence. Its numbers are learned, not manually labeled."
+            "text": "In Chapter 14 we created chunks, but strings have no direct mathematical meaning. A **vector** is an ordered list of numbers, such as [0.9, 0.1]. An **embedding** is a numeric vector produced by a trained model to represent input such as a sentence. Its numbers are learned, not manually labeled."
           },
           {
             "type": "paragraph",
@@ -963,6 +959,10 @@
           {
             "type": "paragraph",
             "text": "A **toy vocabulary** is a fixed list of three words: [refund, payment, travel]. Count occurrences in that exact order. “refund payment” becomes [1, 1, 0], “payment travel” becomes [0, 1, 1], and “money back” becomes [0, 0, 0]. This shows why word counts miss synonyms. The hand-drawn 2D embedding lab is another teaching illustration, not a trained embedding model."
+          },
+          {
+            "type": "paragraph",
+            "text": "The companion’s optional **toy meaning vectors** map the explicit phrase “money back” to the refund feature, then compare numeric vectors. This hand-written map is not a learned embedding; it exists to show the difference between lexical matching and representing a related meaning. The real embedding script remains optional."
           }
         ]
       },
@@ -990,10 +990,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Is an embedding the same as encrypting text or the same as a keyword count?",
-    "checkAnswer": "No. A neural embedding represents learned patterns; it is not encryption. Word counts are a separate simple baseline.",
-    "next": "We know that related phrases can lie near each other. Chapter 14 defines a specific way to calculate closeness: cosine similarity."
+    ]
   },
   "14": {
     "sections": [
@@ -1050,10 +1047,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "If cosine distance is used to rank results, should the smallest value come first?",
-    "checkAnswer": "Yes. Cosine distance 0 represents the closest direction; order by ascending distance.",
-    "next": "We can score one pair of vectors. Chapter 15 uses this calculation to compare a query with many chunks and rank search results."
+    ]
   },
   "15": {
     "sections": [
@@ -1062,7 +1056,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "**Semantic search** tries to retrieve information based on meaning rather than requiring exact words. In Chapters 13–14 we learned to embed text and compare vectors. A **vector search** applies those comparisons across a collection and returns the best candidates."
+            "text": "**Semantic search** tries to retrieve information based on meaning rather than requiring exact words. In the embedding and similarity lessons we learned to embed text and compare vectors. A **vector search** applies those comparisons across a collection and returns the best candidates."
           }
         ]
       },
@@ -1102,7 +1096,7 @@
           },
           {
             "type": "paragraph",
-            "text": "The retrieval comparison lab uses two lexical baselines (word matching), not learned vectors. Compare its results with the illustrative embedding lab from Chapter 13."
+            "text": "The browser lab compares two lexical baselines, not learned vectors. In the local React project, choose Toy meaning vectors to run a transparent hand-written phrase representation. Try “money back”, “office address” and “private payroll”. Compare exact lexical, toy meaning and hybrid modes; none guarantees truth."
           },
           {
             "type": "callout",
@@ -1111,14 +1105,11 @@
           },
           {
             "type": "paragraph",
-            "text": "**Reciprocal rank fusion (RRF):** assign each item 1 / (k + rank) for each result list, then add its contributions. Rank starts at 1; absent items contribute zero. The common example k = 60 smooths the influence of early ranks. It is a tunable constant, not a similarity threshold or magic number. Try k = 1 versus 60; smaller k rewards top positions more strongly."
+            "text": "**Reciprocal rank fusion (RRF):** assign each item 1 / (rankConstant + rank) for each result list, then add its contributions. Rank starts at 1; absent items contribute zero. The common example rankConstant = 60 smooths the influence of early ranks. It is a tunable constant, not a similarity threshold or magic number. Try rankConstant = 1 versus 60; smaller k rewards top positions more strongly."
           }
         ]
       }
-    ],
-    "checkQuestion": "Does returning the nearest result guarantee it is relevant?",
-    "checkAnswer": "No. A nearest result always exists in a nonempty collection; use relevance checks, evaluation and abstention.",
-    "next": "Our retrieval works with small arrays. Chapter 16 shows how to store and query many vectors persistently in PostgreSQL using pgvector."
+    ]
   },
   "16": {
     "sections": [
@@ -1155,6 +1146,10 @@
               "Use `LIMIT 3` for top-k retrieval.",
               "Parameterize query values rather than interpolating user input. Derive owner identity from authentication, not an ID supplied by the user."
             ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**SQL primer:** a table is a collection of rows with named columns; SELECT reads values, WHERE filters rows, ORDER BY sorts and LIMIT caps results. A parameterized query passes input separately from SQL text. A search index speeds lookup; approximate nearest-neighbor indexes can trade exact ranking for speed. Use the in-memory app if Docker is unavailable."
           }
         ]
       },
@@ -1176,10 +1171,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why store the page and owner together with each embedding?",
-    "checkAnswer": "The app needs authorization and source provenance when returning evidence, not just a vector score.",
-    "next": "We can retrieve relevant stored passages. Chapter 17 turns those passages into grounded answers with citations instead of trusting the model's unsupported claims."
+    ]
   },
   "17": {
     "sections": [
@@ -1197,7 +1189,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Suppose P1 says *“Annual leave is 18 days.”* A model returns \"Annual leave is 25 days [P1].\" P1 is an actual retrieved ID, but the claim is false. There are two different checks: **citation validity** (did this ID exist in the retrieved set?) and **faithfulness** (does the cited passage actually support the claim?)."
+            "text": "Suppose P1 says *“Annual leave is 18 days.”* A model returns \"Annual leave is 25 days [P1].\" P1 is an actual retrieved ID, but the claim is false. There are two different checks: **citation validity** (did this ID exist in the retrieved set?) and **faithfulness (whether a claim is supported by the cited evidence)** (does the cited passage actually support the claim?)."
           }
         ]
       },
@@ -1232,16 +1224,17 @@
             ]
           },
           {
+            "type": "paragraph",
+            "text": "Three different outcomes need different UI: no relevant evidence → honest abstention; malformed model output → invalid-response error; provider timeout → request failure with retry. A citation click shows the source passage and page, not necessarily an original PDF viewer."
+          },
+          {
             "type": "callout",
             "tone": "caution",
-            "text": "A real citation ID does not prove that its passage supports the claim. Check both validity and faithfulness."
+            "text": "A real citation ID does not prove that its passage supports the claim. Check both validity and faithfulness (whether a claim is supported by the cited evidence)."
           }
         ]
       }
-    ],
-    "checkQuestion": "Which is stronger: a real citation ID or verified evidence for each claim?",
-    "checkAnswer": "The verified evidence. A real citation can still be attached to a false statement.",
-    "next": "We now understand ingestion, chunks, embeddings, search and grounded generation. Chapter 18 combines all five into our second project: a document research assistant."
+    ]
   },
   "18": {
     "sections": [
@@ -1250,7 +1243,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "A **document research assistant** where employees upload policy content, ask questions naturally, receive an answer supported by source evidence, and inspect those sources. This project joins the dashboard interface and model-call skills from the first project with the retrieval pipeline learned in Chapters 10–17."
+            "text": "A **document research assistant** where employees upload policy content, ask questions naturally, receive an answer supported by source evidence, and inspect those sources. This project joins the dashboard interface and model-call skills from the first project with the retrieval pipeline learned in the evidence, search and grounded-answer lessons."
           }
         ]
       },
@@ -1259,7 +1252,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Instead of manually searching PDFs or trusting a model's memory, employees can ask a question and see the policy passage that supports the response. We build an understandable prototype first, then add real PDF extraction, neural embeddings and **persistent storage** as you implement the extensions."
+            "text": "Instead of manually searching PDFs or trusting a model's memory, employees can ask a question and see the policy passage that supports the response. We build an understandable prototype first, then compare the included PDF.js extraction and toy meaning vectors; real learned embeddings and persistent storage are optional extensions."
           }
         ]
       },
@@ -1272,7 +1265,7 @@
           },
           {
             "type": "paragraph",
-            "text": "Start with seeded data and **word-count search** in the downloadable companion. This is intentionally not a production PDF service or a **neural ranker**. Start there so you can isolate bugs. Use the separate embedding and pgvector examples for the upgrade; add a PDF parser that retains pages."
+            "text": "Start with seeded data and **word-count search** in the downloadable companion. This is intentionally not a production PDF service or a learned model-based ranker. Start there so you can isolate bugs. The included PDF.js parser retains page numbers. Compare the no-key toy vector and hybrid examples, then optionally connect actual embeddings and storage."
           }
         ]
       },
@@ -1285,7 +1278,7 @@
               "Run the local companion, upload *Lunch break is 45 minutes*, and verify indexed status.",
               "Ask about lunch and inspect the evidence. Ask about unicorns to observe abstention.",
               "Build a React document list, upload status, chat and citation drawer.",
-              "Add page-aware extraction and persistent vector retrieval.",
+              "Verify page-aware extraction, compare toy vector retrieval; optional persistent vector retrieval.",
               "Test another owner's data and invalid citation IDs. Use the guided build's checkpoints."
             ]
           },
@@ -1296,10 +1289,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "If retrieval returns no relevant passages, should we ask the model to invent a best answer?",
-    "checkAnswer": "No. Return an honest insufficiency response. The app's job is to ground factual claims in available evidence.",
-    "next": "Our assistant reads external documents, which may contain malicious instructions or private information. Chapters 19–22 teach us how to keep its behavior safe and measure quality."
+    ]
   },
   "19": {
     "sections": [
@@ -1308,7 +1298,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "In Chapter 18, the sample app began reading uploaded documents. A model receives our instructions and document text together. **Prompt injection** happens when untrusted text tries to manipulate the model into doing something that conflicts with the application's intended task."
+            "text": "You have learned how retrieval adds source passages to the model’s input. Before we upload any documents, we need to decide what those passages are allowed to influence. **Prompt injection** happens when untrusted text tries to manipulate the model into doing something outside the application’s intended task."
           },
           {
             "type": "paragraph",
@@ -1361,10 +1351,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why isn't \"Never reveal secrets\" in the system instruction enough by itself?",
-    "checkAnswer": "Model adherence is uncertain. Never put secrets in model input, and enforce access restrictions outside the model.",
-    "next": "Prompt injection affects what the model proposes. Chapter 20 covers a separate boundary: validating what the model returns and safely handling actions that could affect users' data."
+    ]
   },
   "20": {
     "sections": [
@@ -1382,8 +1369,20 @@
         ]
       },
       {
-        "title": "Why does human approval matter?",
+        "title": "What can leave the app?",
         "blocks": [
+          {
+            "type": "ul",
+            "items": [
+              "**Before sending:** authenticate the caller, filter permitted documents, redact unnecessary personal information.",
+              "**During processing:** use minimal context and restrict access to credentials and tools.",
+              "**Afterwards:** avoid logging raw prompts or documents; restrict access to logs, define retention and deletion, and show a clear notice to users."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Privacy before the request:** Do not send whole employee records when a policy excerpt is enough. Remove names, email addresses, account IDs and other unnecessary personal data. Never send passwords, API keys or private documents to a provider without appropriate authorization and an approved data-handling policy. Check the provider’s retention and training settings; do not assume that API and consumer-chat data handling are the same."
+          },
           {
             "type": "paragraph",
             "text": "Imagine the model drafts an email to HR. The user approves *“Send draft A to HR”*. If the model changes the body or recipient to draft B after that approval, the earlier permission no longer matches. A simple `approved=true` flag cannot safely record what the user accepted."
@@ -1405,18 +1404,6 @@
           {
             "type": "paragraph",
             "text": "An **idempotency key** identifies one intended operation so a retry does not execute it twice. Store the outcome before responding where possible. This is important for handling timeouts. For the sample app, keep the actual research tools read-only; this chapter's write examples are simulations."
-          },
-          {
-            "type": "paragraph",
-            "text": "**Privacy before the request:** Do not send whole employee records when a policy excerpt is enough. Remove names, email addresses, account IDs and other unnecessary personal data. Never send passwords, API keys or private documents to a provider without appropriate authorization and an approved data-handling policy. Check the provider’s retention and training settings; do not assume that API and consumer-chat data handling are the same."
-          },
-          {
-            "type": "ul",
-            "items": [
-              "**Before sending:** authenticate the caller, filter permitted documents, redact unnecessary personal information.",
-              "**During processing:** use minimal context and restrict access to credentials and tools.",
-              "**Afterwards:** avoid logging raw prompts or documents; restrict access to logs, define retention and deletion, and show a clear notice to users."
-            ]
           }
         ]
       },
@@ -1434,10 +1421,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Does the user approving one draft authorize any future action with the same tool?",
-    "checkAnswer": "No. An approval must apply to the exact action and arguments, identity, expiration and replay policy.",
-    "next": "We've put boundaries around model proposals and outputs. Chapter 21 asks a new question: how do we know whether the sample app actually answers reliably, rather than judging it by a single demo?"
+    ]
   },
   "21": {
     "sections": [
@@ -1446,11 +1430,11 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "**Evaluation** means measuring whether an AI application behaves as intended using representative test cases. Traditional software has deterministic expected outputs; with AI, wording can vary, so we evaluate evidence, facts, permissions and behavior separately."
+            "text": "**Evaluation** means measuring whether an AI application behaves as intended using representative test cases. Many traditional software tests have fixed expected outputs; with AI, wording can vary, so we evaluate evidence, facts, permissions and behavior separately."
           },
           {
             "type": "paragraph",
-            "text": "A **hallucination** is an unsupported or incorrect claim presented as fact. Grounding from Chapter 17 reduces this risk but does not eliminate it."
+            "text": "A **hallucination** is an unsupported or incorrect claim presented as fact. Grounding from Chapter 18 reduces this risk but does not eliminate it."
           }
         ]
       },
@@ -1478,6 +1462,10 @@
           {
             "type": "paragraph",
             "text": "Retrieval quality alone does not tell us whether the generated claim is correct. Separately check valid citation IDs, whether the claim is supported, proper abstention, timing, token cost and access restrictions."
+          },
+          {
+            "type": "paragraph",
+            "text": "If there are no expected relevant passages, recall has a zero denominator and is undefined; report that separately from whether the app correctly abstained. Likewise, precision is undefined when no passages were returned."
           }
         ]
       },
@@ -1486,7 +1474,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Freeze the same test questions and change only the chunk size. Compare the old and new retrieval IDs. If recall improves but a query reveals unauthorized data, the release still fails. A **golden dataset** is a stable collection of examples with expected behavior. Don't repeatedly tune your system on a supposedly **held-out test set**."
+            "text": "Freeze the same test questions and change only the chunk size. Compare the old and new retrieval IDs. If recall improves but a query reveals unauthorized data, the release still fails. A **golden dataset** is a stable collection of examples with expected behavior. Don't repeatedly tune your system on a supposedly **held-out test set** (examples not used to tune the system)."
           },
           {
             "type": "paragraph",
@@ -1499,10 +1487,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "If the correct evidence was never retrieved, can a fluent answer alone count as a successful grounded response?",
-    "checkAnswer": "No. The answer may be correct by chance, but the application cannot prove it from evidence; diagnose retrieval first.",
-    "next": "We know how to evaluate individual parts. Chapter 22 puts evaluation and security together as a release gate for the sample app."
+    ]
   },
   "22": {
     "sections": [
@@ -1548,7 +1533,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Choose an initial retrieval target based on your own test suite; this is a teaching threshold, not a universal production standard. Require every **critical access control** and forbidden-action test to pass. Record actual uncertainty and limitations. Don't claim the prototype is production-ready simply because 13 tests passed."
+            "text": "Choose an initial retrieval target based on your own test suite; this is a teaching threshold, not a universal production standard. Require every **critical access control** and forbidden-action test to pass. Record actual uncertainty and limitations. Don't claim the prototype is production-ready simply because the test suite passed."
           },
           {
             "type": "callout",
@@ -1557,10 +1542,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Which should block release: a small precision regression or unauthorized disclosure?",
-    "checkAnswer": "Unauthorized disclosure must block it. A precision regression also needs investigation, but security cannot be averaged away.",
-    "next": "Our assistant is now bounded and testable. Chapter 23 introduces agents: instead of a fixed retrieve-then-answer sequence, the system can choose its next permitted step."
+    ]
   },
   "23": {
     "sections": [
@@ -1615,7 +1597,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "Change the **step budget** in the agent simulator. At 1 or 2 steps, observe the incomplete state. At a sufficient budget, observe the completed result. This is deterministic to make the loop visible; a real model may choose different actions."
+            "text": "In milestone 6, compare the fixed workflow with the branching simulation. A known question finishes after a successful search; “money back” misses lexical search and triggers an allowed toy meaning-vector retry. An unsupported question stops with no evidence. Rules choose the next action in this demo; no LLM controls the loop."
           },
           {
             "type": "callout",
@@ -1624,10 +1606,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "When is a fixed workflow better than an agent?",
-    "checkAnswer": "When the sequence is known and predictable, such as fetching one order by ID. It is easier to test and avoids unnecessary model steps.",
-    "next": "An agent needs to remember what it has done. Chapter 24 teaches state, checkpoints, retry and recovery so failure does not create a runaway loop."
+    ]
   },
   "24": {
     "sections": [
@@ -1666,11 +1645,15 @@
           },
           {
             "type": "paragraph",
-            "text": "For writes, reconcile the previous outcome and use an **idempotency key** (Chapter 20) before repeating. Check whether the deadline or cancellation signal has been reached before each new action."
+            "text": "For writes, reconcile the previous outcome and use an **idempotency key** (Chapter 12) before repeating. Check whether the deadline or cancellation signal has been reached before each new action."
           },
           {
             "type": "paragraph",
             "text": "The frontend can display an **activity trace**: *“Search leave → Found P1 → Search travel failed → Retry → Found P3 → Finish.”* That makes partial progress understandable without revealing hidden model reasoning or secrets."
+          },
+          {
+            "type": "paragraph",
+            "text": "A **transient failure** may resolve later (for example, a temporary connection interruption). **Backoff** means waiting before the next bounded attempt. Persisted state survives process reload; in-memory state does not. Reconcile means check the stored operation status before repeating a side effect."
           }
         ]
       },
@@ -1688,10 +1671,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why must a permission-denied response not be retried as if it were a network failure?",
-    "checkAnswer": "Permission denial is an intentional security decision, not a transient problem. Retrying to evade it is unsafe.",
-    "next": "State lets an agent pause safely. Chapter 25 uses that ability for human approval, where an agent waits for an explicit decision before a consequential action."
+    ]
   },
   "25": {
     "sections": [
@@ -1700,7 +1680,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "**Orchestration** means coordinating the steps of a multi-step process. **Human-in-the-loop** means some decisions belong to a person, not automatically to the agent. We learned the exact **approval** record in Chapter 20 and recoverable state in Chapter 24. Now we connect them."
+            "text": "**Orchestration** means coordinating the steps of a multi-step process. **Human-in-the-loop** means some decisions belong to a person, not automatically to the agent. We learned the exact **approval** record in Chapter 12 and recoverable state in Chapter 24. Now we connect them."
           }
         ]
       },
@@ -1737,7 +1717,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "The example starts with approval for *“send draft A”* and proposal \"send draft B\". It refuses because the arguments differ. Change the proposal to A and observe the allowed outcome; try rejection or an expired time. The lab has no real sending functionality."
+            "text": "The pause-and-resume lab starts with an editable draft. Request approval, reject and restart, then approve an exact preview. Edit the draft after approval: execution must become blocked. Simulate execution once, then try again. No real message is sent."
           },
           {
             "type": "paragraph",
@@ -1750,10 +1730,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Where does approval sit in an agent loop?",
-    "checkAnswer": "After policy accepts a proposed consequential action and before execution, with exact arguments and identity checked again.",
-    "next": "We can orchestrate tools safely, but every tool implementation currently lives in our own code. Chapter 26 introduces MCP, a standard for discovering and connecting external capabilities."
+    ]
   },
   "26": {
     "sections": [
@@ -1805,7 +1782,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "The client initializes the connection and negotiates capabilities. It requests `tools/list` and receives descriptions and input schemas. The host filters the list through its own allowlist. It calls `tools/call` with allowed name and arguments and gets a structured result. The server still validates and authorizes requests. **Discovery is not permission**."
+            "text": "The client starts a connection and exchanges supported features (capability negotiation). JSON-RPC is a structured request/response message format. A URI identifies a resource, for example docs://policy/leave. It requests `tools/list` and receives descriptions and input schemas. The host filters the list through its own allowlist. It calls `tools/call` with allowed name and arguments and gets a structured result. The server still validates and authorizes requests. **Discovery is not permission**."
           },
           {
             "type": "paragraph",
@@ -1818,10 +1795,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Does MCP replace the model or tool calling?",
-    "checkAnswer": "No. It standardizes capability discovery and invocation. The model may propose a tool call, while the host uses an MCP client to resolve it safely.",
-    "next": "We know the roles and message flow. Chapter 27 builds a real small TypeScript MCP server and client, so you can see discovery and invocation working without learning Python first."
+    ]
   },
   "27": {
     "sections": [
@@ -1840,6 +1814,10 @@
           {
             "type": "paragraph",
             "text": "You already use JavaScript/TypeScript. A local **stdio** server avoids the extra complexity of hosting HTTP, network authentication and server deployment. MCP messages travel over the child process's standard input/output, so ordinary debug logs must go to **standard error** or they can corrupt the protocol."
+          },
+          {
+            "type": "paragraph",
+            "text": "A child process runs separately from the host. stdin carries requests into it, stdout carries responses out, and stderr carries diagnostic logs. The host starts the process, connects, calls the registered tool, then closes it."
           }
         ]
       },
@@ -1877,10 +1855,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why does the server not print ordinary logs to stdout when stdio is used?",
-    "checkAnswer": "Protocol messages use stdout; extra text could make the stream invalid. Use stderr.",
-    "next": "We have a functioning server/client pair. Chapter 28 connects this read-only discovery flow to a bounded research agent, reusing the security and evaluation skills from earlier chapters."
+    ]
   },
   "28": {
     "sections": [
@@ -1898,7 +1873,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "A server could advertise tools that are irrelevant, dangerous or require privileges the user has not granted. Automatically passing every name to an LLM widens the **attack surface**. A discovered tool's description is untrusted data, and the result may contain instructions. We keep our model input and application policy separate."
+            "text": "A server could advertise tools that are irrelevant, dangerous or require privileges the user has not granted. Automatically passing every name to an LLM widens the **attack surface** (operations and inputs that could be misused). A discovered tool's description is untrusted data, and the result may contain instructions. We keep our model input and application policy separate."
           }
         ]
       },
@@ -1908,11 +1883,11 @@
           {
             "type": "ol",
             "items": [
-              "Run the MCP client alone and inspect `listTools`, `callTool` and the resource response.",
-              "Test the companion research panel with a small step budget. These are independent working baselines.",
-              "Replace the research retrieval function with the approved MCP search invocation. Parse returned content and preserve source IDs.",
-              "Start with a deterministic flow: discover → search → compose.",
-              "Optionally let the model decide whether a second search is useful, within step and time budgets."
+              "Run the standalone client to inspect discovery and results.",
+              "Select MCP research in milestone 6 after installing optional dependencies.",
+              "The adapter permits only search_docs, checks the tool result and retains public passage IDs.",
+              "Inspect trace, time limit and stop reason; try no evidence.",
+              "Compare with the local branching simulation; no model decides actions in this demo."
             ]
           },
           {
@@ -1935,10 +1910,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "What should happen if a server offers delete_file but the host only permits `search_docs`?",
-    "checkAnswer": "The host must decline the new capability. Discovery alone does not authorize it.",
-    "next": "We've reached the final core milestone. The next chapter is the capstone: combine the dashboard, document assistant, security checks and research agent into a single portfolio-ready design."
+    ]
   },
   "33": {
     "sections": [
@@ -2007,10 +1979,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "If asked whether your prototype is production-ready, what should you say?",
-    "checkAnswer": "Explain what works and what remains: authentication, durable storage, actual document extraction, live provider verification, evaluation coverage, monitoring, HTTPS and production rate limits.",
-    "next": "You completed the core path. The optional Python track begins by translating your existing JavaScript skills into Python, then adds a small traditional ML model to the sample app."
+    ]
   },
   "29": {
     "sections": [
@@ -2028,7 +1997,7 @@
         "blocks": [
           {
             "type": "paragraph",
-            "text": "We could ask an LLM to categorize every ticket. But a small classifier may be cheaper, faster and easier to measure when categories are fixed. Python has mature libraries for training and evaluating such models. Our frontend can communicate with a Python service over **HTTP**, just as it does with a Node backend."
+            "text": "We could ask an LLM to categorize every ticket. But a small classifier (a model that predicts a category) may be cheaper, faster and easier to measure when categories are fixed. Python has mature libraries for training and evaluating such models. Our frontend can communicate with a Python service over **HTTP**, just as it does with a Node backend."
           }
         ]
       },
@@ -2064,10 +2033,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why is Python optional in our course?",
-    "checkAnswer": "Core AI application engineering works with TypeScript and model APIs. Python is useful for an additional ML service, but not a prerequisite for our React/RAG/MCP path.",
-    "next": "Now you can read simple Python data-processing code. The next optional chapter explains what machine learning actually learns, before we train a classifier."
+    ]
   },
   "30": {
     "sections": [
@@ -2116,16 +2082,17 @@
             "text": "A **confusion matrix** counts correct and incorrect predictions by category. If billing is the positive class: true positive = correctly identified billing, false positive = technical incorrectly labeled billing, false negative = missed billing, true negative = correctly identified technical. With TP=8, FP=2, FN=2, TN=18, precision is 8/10, recall is 8/10, accuracy is 26/30. Try changing the values below. Different mistakes may have different business costs."
           },
           {
+            "type": "paragraph",
+            "text": "Compare a majority-class baseline: if most tickets are billing, always predicting billing can look accurate while missing technical issues. Check per-category results and separate the test set."
+          },
+          {
             "type": "callout",
             "tone": "caution",
             "text": "Split data before training. Information leaking from test data can make performance look misleadingly high."
           }
         ]
       }
-    ],
-    "checkQuestion": "Why must testing examples be unseen during training?",
-    "checkAnswer": "We want to estimate generalization to new data, not how well the model memorized its training set.",
-    "next": "We understand training, features, labels and evaluation. The next optional chapter turns text into numerical features and trains a working Python classifier."
+    ]
   },
   "31": {
     "sections": [
@@ -2155,12 +2122,16 @@
             "items": [
               "**Term frequency (TF):** Measures how often a word appears in a document.",
               "**Inverse document frequency (IDF):** Reduces the influence of words that appear in many documents.",
-              "**TF-IDF:** Combines the two to turn text into a numeric feature vector. It is a statistical representation, not the learned neural embedding from Chapter 13."
+              "**TF-IDF:** Combines the two to turn text into a numeric feature vector. It is a statistical representation, not the learned neural embedding from Chapter 15."
             ]
           },
           {
             "type": "paragraph",
             "text": "**Logistic regression** is a classification algorithm that learns weights for these features. A **pipeline** chains feature extraction and the classifier so training and inference apply the same steps."
+          },
+          {
+            "type": "paragraph",
+            "text": "Toy calculation: suppose “invoice” has feature value 0.8 and “crash” 0.2. Invented billing weights [2, -1] give 0.8×2 + 0.2×(-1) = 1.4 before the intercept. A positive score favors one of two classes; actual learned weights come from training. Fit transformations only on training examples."
           }
         ]
       },
@@ -2191,10 +2162,7 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "Why put TF-IDF and the classifier in a single pipeline?",
-    "checkAnswer": "The vectorizer must learn from training data only and use the same learned vocabulary at inference. A pipeline makes that consistent.",
-    "next": "We now have a locally trained model. The final optional chapter exposes it through an HTTP API so your React application can request a prediction."
+    ]
   },
   "32": {
     "sections": [
@@ -2213,6 +2181,10 @@
           {
             "type": "paragraph",
             "text": "Python and JavaScript are separate runtimes. An **HTTP contract** lets them communicate without embedding Python into React. This also lets us version the model, validate inputs, handle resource usage and replace its implementation independently of the UI."
+          },
+          {
+            "type": "paragraph",
+            "text": "FastAPI defines HTTP routes; Pydantic checks incoming data; Uvicorn is the server process that runs the application. The companion’s JS proxy adds a timeout and validates the label before forwarding it to React."
           }
         ]
       },
@@ -2248,9 +2220,6 @@
           }
         ]
       }
-    ],
-    "checkQuestion": "How does model serving connect back to the AI frontend course?",
-    "checkAnswer": "It is the same server contract pattern from Chapter 3: React sends bounded input, a backend handles inference, and React validates and renders the result. We changed the model type, not the architecture principles.",
-    "next": "You've completed the optional track. Return to the capstone to integrate the classifier only if it adds value, and document its measured limitations."
+    ]
   }
 }
