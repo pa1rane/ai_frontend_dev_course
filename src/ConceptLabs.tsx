@@ -6,17 +6,48 @@ function Panel({title,description,children}:{title:string,description:string,chi
  return <section className="lab-box concept-lab"><h3>{title}</h3><p className="sub">{description}</p>{children}</section>
 }
 function Result({value}:{value:unknown}){return <pre className="result" aria-live="polite">{typeof value==='string'?value:JSON.stringify(value,null,2)}</pre>}
+const tokenChoices=[{text:'tea',probability:.6},{text:'coffee',probability:.3},{text:'water',probability:.1}];
+export function temperatureDistribution(base:number[],temperature:number){
+ if(temperature===1)return [...base];
+ if(temperature===0){
+  const winner=base.indexOf(Math.max(...base));
+  return base.map((_,i)=>i===winner?1:0);
+ }
+ const weights=base.map(p=>p**(1/temperature));
+ const total=weights.reduce((a,b)=>a+b,0);
+ return weights.map(w=>w/total);
+}
+export function sampleTokenIndex(probabilities:number[],random:number){
+ let remaining=random;
+ for(let i=0;i<probabilities.length;i++){
+  remaining-=probabilities[i];
+  if(remaining<0)return i;
+ }
+ for(let i=probabilities.length-1;i>=0;i--)if(probabilities[i]>0)return i;
+ return 0;
+}
 function TokenLab(){
- const [t,setT]=useState(.7),[picks,setPicks]=useState<string[]>([]);
- const base=[['Paris',.82],['a',.06],['the',.05],['located',.04],['Lyon',.03]] as const;
- const weights=base.map(([_,p],i)=>t===0?+(i===0):p**(1/t)),total=weights.reduce((a,b)=>a+b,0);
- const probs=weights.map(w=>w/total);
- function sample(){let value=Math.random();const index=probs.findIndex(p=>(value-=p)<=0);setPicks(x=>[...x,base[Math.max(0,index)][0]].slice(-10))}
- return <Panel title="Watch a next-token decision" description="Teaching probabilities, not a real tokenizer or model. Keep the prompt fixed and sample alternative first tokens.">
- <p className="example-prompt">The capital of France is <b>___</b></p><label>Temperature: {t.toFixed(1)}<input type="range" min="0" max="2" step=".1" value={t} onChange={e=>{setT(+e.target.value);setPicks([])}}/></label>
- {base.map(([word],i)=><div className="prob-row" key={word}><span>{word}</span><div className="prob-track"><i style={{width:probs[i]*100+'%'}}/></div><b>{(probs[i]*100).toFixed(1)}%</b></div>)}
- <div className="actions"><button onClick={sample}>Sample one token</button><button onClick={()=>setPicks([])}>Reset samples</button></div>
- <p className="result">Samples: {picks.join(', ')||'No samples yet'}<br/>Paris: {picks.filter(x=>x==='Paris').length}/{picks.length}</p><p>In a real generator the chosen token is appended to the context, and a new distribution is computed. This lab repeats only the first decision.</p>
+ const [t,setT]=useState(1),[picks,setPicks]=useState<string[]>([]);
+ const base=tokenChoices.map(choice=>choice.probability);
+ const probs=temperatureDistribution(base,t);
+ function changeTemperature(value:number){setT(value);setPicks([])}
+ function sample(count:number){
+  const next=Array.from({length:count},()=>tokenChoices[sampleTokenIndex(probs,Math.random())].text);
+  setPicks(previous=>[...previous,...next].slice(-10));
+ }
+ function bars(values:number[]){return tokenChoices.map(({text},i)=><div className="prob-row" key={text}><span>{text}</span><div className="prob-track" aria-hidden="true"><i style={{width:values[i]*100+'%'}}/></div><b>{(values[i]*100).toFixed(1)}%</b></div>)}
+ const explanation=t===0?'Always select tea, the most likely token.':t<1?'Tea gains probability; the other tokens are less likely, but still possible.':t===1?'The adjusted probabilities equal the original probabilities.': 'Coffee and water gain probability; tea is less dominant.';
+ return <Panel title="Temperature: two different kinds of numbers" description="A browser-only simulation. No setup or API key needed. The model's original probabilities stay fixed; you choose one temperature.">
+ <p className="example-prompt">Fixed input: <b>A cup of ___</b></p>
+ <div className="temperature-step"><h4>1. Original model prediction</h4><p>These probabilities belong to the individual tokens. They total 100%.</p>{bars(base)}</div>
+ <div className="temperature-step"><h4>2. Your request setting</h4><label>Temperature: <b>{t.toFixed(1)}</b><input type="range" min="0" max="2" step=".1" value={t} onChange={e=>changeTemperature(+e.target.value)}/></label>
+ <div className="actions">{[0,.5,1,1.5,2].map(value=><button key={value} type="button" aria-pressed={t===value} className={t===value?'temperature-selected':''} onClick={()=>changeTemperature(value)}>{value.toFixed(1)}</button>)}</div>
+ <p>One setting for the request, not one setting per token.</p></div>
+ <div className="temperature-step"><h4>3. Adjusted chances for the next draw</h4>{bars(probs)}<p className="lab-feedback">{explanation}</p></div>
+ <div className="temperature-step"><h4>4. Sample one next token</h4><p>Draw from the adjusted chances. Each trial starts again with the same input.</p>
+ <div className="actions"><button onClick={()=>sample(1)}>Sample one token</button><button onClick={()=>sample(10)}>Sample 10 times</button><button onClick={()=>setPicks([])}>Reset samples</button></div>
+ <div className="result" aria-live="polite"><p><b>Latest completion:</b> {picks.length?'A cup of '+picks[picks.length-1]:'No samples yet'}</p><p><b>Last {picks.length} samples:</b> {picks.join(', ')||'—'}</p>{tokenChoices.map(({text})=><span className="temperature-count" key={text}>{text}: {picks.filter(x=>x===text).length}/{picks.length}</span>)}</div></div>
+ <p>Ten trials illustrate variation, not exact probabilities. A real generator appends the chosen token and predicts again. Temperature does not verify facts.</p>
  </Panel>
 }
 function MessageLab(){

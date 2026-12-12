@@ -3,7 +3,7 @@ export const experiments: [string,string,string][] = [
   [
     "Decode the next token",
     "Optional code reference for the token lab. The chapter displays the interactive lab only.",
-    "const probs = { Paris: 0.82, Lyon: 0.03, other: 0.15 };\nconst temperature = 0.7;\nconst pairs = Object.entries(probs);\nconst weights = pairs.map(([k, p]) =>\n  temperature === 0\n    ? +(p === Math.max(...Object.values(probs)))\n    : p ** (1 / temperature),\n);\nconst total = weights.reduce((a, b) => a + b, 0);\nreturn Object.fromEntries(pairs.map(([k], i) => [k, weights[i] / total]));"
+    "const probs = { tea: 0.6, coffee: 0.3, water: 0.1 };\nconst temperature = 0.7;\nconst pairs = Object.entries(probs);\nconst weights = pairs.map(([k, p]) =>\n  temperature === 0\n    ? +(p === Math.max(...Object.values(probs)))\n    : p ** (1 / temperature),\n);\nconst total = weights.reduce((a, b) => a + b, 0);\nreturn Object.fromEntries(pairs.map(([k], i) => [k, weights[i] / total]));"
   ],
   [
     "Build messages",

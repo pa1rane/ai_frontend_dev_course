@@ -1,13 +1,13 @@
 {
   "1": {
-    "objective": "Distinguish the interface, backend, provider and model.",
+    "objective": "Distinguish the interface, backend, provider and model; explain how temperature changes token sampling.",
     "steps": [
-      "Use the token lab: sample at 0, then at 0.7 and 1.5; note the variation.",
+      "Use the token lab: compare the original and adjusted probabilities at temperatures 1, 0, 0.5 and 1.5. Sample ten times at each setting.",
       "Try the optional real-model prompt below the lab; compare the answer with a fact you already know.",
       "Explain in your notes what happens in React, the backend and the model. Define hallucination and why temperature cannot prevent it."
     ],
-    "expected": "At 0, Paris is chosen every time in this toy sampler; higher temperature makes the smaller probabilities more visible.",
-    "debug": "Temperature is not a fact-checker, and actual vocabularies and token splits depend on the model.",
+    "expected": "At 1, the original chances are unchanged (tea 60%, coffee 30%, water 10%). At 0, tea is always chosen in this toy sampler. At 1.5, coffee and water become more likely.",
+    "debug": "The three original probabilities belong to the tokens; temperature is one separate request setting. Ten samples may not match the displayed percentages exactly. Temperature is not a fact-checker.",
     "time": {
       "read": 15,
       "experiment": 15,

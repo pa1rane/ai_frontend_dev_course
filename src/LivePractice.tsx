@@ -6,7 +6,7 @@ const exampleModel='gemini-3.5-flash-lite';
 
 export function LivePractice({id}:{id:number}){
  const prompts=id===1?[
-  'Complete this sentence in three different ways: A cup of ...',
+  'Complete this phrase with one word: A cup of',
   'What is the capital of France? Explain in one sentence. Then give a fictional company’s annual leave policy only if you have been supplied it.'
  ]:[
   'Tell me about leave.',
@@ -17,7 +17,7 @@ export function LivePractice({id}:{id:number}){
  return <details className="reference-details live-practice" open><summary>Optional: try a real language model</summary>
  <p>Open <a href={studio} target="_blank" rel="noreferrer">Google AI Studio</a> or a chat service you already use. Sign in if required, select an available text model, and paste the prompts below. The course never receives your credentials or responses.</p>
  <ol>{prompts.map((prompt,i)=><li key={prompt}><blockquote>{prompt}</blockquote><button onClick={async()=>{try{await navigator.clipboard.writeText(prompt);setCopied(i)}catch{setCopied(null)}}}>{copied===i?'Copied':'Copy prompt'}</button></li>)}</ol>
- <p>{id===1?'Repeat the completion prompt in separate chats. If the service exposes temperature, try different supported values; compare variation. Verify the factual answer yourself.':'Compare the first two replies in separate chats, then ask the follow-up in the second chat. Compare it with the same follow-up in a new chat. Did the model admit missing information?'}</p>
+ <p>{id===1?'Repeat the same completion prompt in separate chats. If the service exposes a temperature setting, change only that setting and compare variation. A real model does not necessarily use the toy probabilities. Verify the factual answer yourself.':'Compare the first two replies in separate chats, then ask the follow-up in the second chat. Compare it with the same follow-up in a new chat. Did the model admit missing information?'}</p>
  <p className="subtle">Only use fictional text. Access, limits and pricing depend on the provider. If unavailable, continue with the built-in simulation; a real provider is optional.</p>
  </details>
 }

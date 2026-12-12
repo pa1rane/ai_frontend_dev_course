@@ -46,23 +46,23 @@
     },
     {
       "id": "1-3",
-      "question": "The same prompt returns two different valid phrasings. What explains this?",
+      "question": "The model predicts tea 60%, coffee 30%, water 10%. You set temperature to 0.5. What happens?",
       "correct": "a",
       "options": [
         {
           "id": "a",
-          "text": "Token choices can be sampled from probabilities",
-          "reason": "Sampling permits variation without changing the task."
+          "text": "Tea becomes more likely, but coffee and water are still possible",
+          "reason": "Lowering temperature below 1 emphasizes the highest probability; sampling can still select other tokens."
         },
         {
           "id": "b",
-          "text": "The provider retrained the model after each request",
-          "reason": "Inference does not normally update model weights."
+          "text": "The three probabilities are replaced by three temperatures of 0.5",
+          "reason": "Temperature is one request setting, not a separate value for each token."
         },
         {
           "id": "c",
-          "text": "One answer must be factually wrong",
-          "reason": "Different wording can express the same correct meaning."
+          "text": "The answer becomes factually correct",
+          "reason": "Changing the sampling rule does not add or verify information."
         }
       ]
     },

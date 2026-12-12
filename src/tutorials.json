@@ -45,6 +45,10 @@
         "blocks": [
           {
             "type": "paragraph",
+            "text": "A **token** is a piece of text that a model processes as a number. It might be a whole word, a piece of a word or punctuation. For example, an illustrative split of *unbelievable!* is \"un\", *“believ”*, \"able\", \"!\". Actual splits depend on the model's tokenizer (the program that turns text into token IDs)."
+          },
+          {
+            "type": "paragraph",
             "text": "Try finishing this sentence: *“The capital of France is ___.”* You probably choose Paris. An LLM performs a version of this prediction repeatedly. It estimates possible next pieces of text and chooses one. It then uses the expanded text to predict the next piece."
           },
           {
@@ -53,37 +57,80 @@
           },
           {
             "type": "paragraph",
-            "text": "A **token** is a piece of text that a model processes as a number. It might be a whole word, a piece of a word or punctuation. For example, an illustrative split of *unbelievable!* is \"un\", *“believ”*, \"able\", \"!\". Actual splits depend on the model's tokenizer (the program that turns text into token IDs)."
-          },
-          {
-            "type": "paragraph",
             "text": "A **context window** is the maximum number of tokens a model can consider during a request. Think of it as the amount of information that fits on the model's desk. The question, instructions, previous messages and generated reply all use that space. Training taught the model patterns; the context supplies information for this particular request."
           }
         ]
       },
       {
-        "title": "Walk through an example",
+        "title": "Step 1: The model predicts probabilities",
         "blocks": [
           {
             "type": "paragraph",
-            "text": "A model estimates how likely each possible next token is. In this invented example, after “A cup of”, tea has probability 0.6, coffee 0.3 and water 0.1. **Temperature** adjusts how strongly the model favors likely choices."
+            "text": "Imagine the input is *“A cup of”*. For simplicity, our teaching model has only three possible next tokens. A real model has many more."
           },
           {
             "type": "ul",
             "items": [
-              "**0 (greedy in our toy):** always choose the most likely option. This is repeatable for the toy, not a guarantee of real-model determinism or truth.",
-              "**0.2–0.5:** favor high-probability choices; useful when consistent wording matters.",
-              "**Around 0.7–1:** more variety; 1 leaves the original toy distribution unchanged.",
-              "**Above 1 (e.g. 1.5–2):** flatter probabilities and more surprising choices, possibly less coherent. Actual supported settings and defaults depend on the provider and model."
+              "**Tea:** 0.6 = 60%",
+              "**Coffee:** 0.3 = 30%",
+              "**Water:** 0.1 = 10%"
             ]
           },
           {
             "type": "paragraph",
-            "text": "Use the one interactive next-token lab to compare 0, 0.7 and 1.5. Ten trials show variation, not a precise statistical estimate. Temperature never verifies a fact or adds missing information."
+            "text": "These are **probabilities**, not temperatures. Together they add up to 100%. The model estimates them from the text it has received. They tell us how likely each token is under the original prediction, not how true a statement is."
           },
           {
             "type": "paragraph",
-            "text": "**Try a product decision:** a policy answer needs consistent wording, while a brainstorming feature benefits from variety. Neither setting verifies facts. For a fictional leave policy, compare the answer with the actual policy statement."
+            "text": "Think of a bag with ten balls: six labeled tea, three coffee and one water. Draw a ball at random. Tea has the best chance, but coffee or water might be drawn. Choosing a token using its probability is called **sampling**."
+          }
+        ]
+      },
+      {
+        "title": "Step 2: You set the temperature",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Temperature is a separate setting** for how the model chooses its next token. As the developer, you can supply one number for the whole request if the model supports it. You do not assign a temperature to tea, coffee or water."
+          },
+          {
+            "type": "paragraph",
+            "text": "For example, imagine sending the text `\"A cup of\"` with the setting `temperature: 0.5`. The exact request format depends on the provider. The original probabilities are still 60%, 30% and 10% in our example. The setting changes the chances used for the draw."
+          },
+          {
+            "type": "ol",
+            "items": [
+              "The model predicts the original probabilities.",
+              "The temperature setting adjusts those probabilities.",
+              "The model chooses one token using the adjusted probabilities.",
+              "The chosen token is appended, and the model predicts the next one."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Step 3: See what the temperature changes",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Keep the input and original probabilities fixed. Change only the temperature. The following approximate adjusted chances are calculated by the teaching lab:"
+          },
+          {
+            "type": "ul",
+            "items": [
+              "**0 — always pick the most likely token:** tea 100%, coffee 0%, water 0%. No random draw in this toy model.",
+              "**0.5 — favor the most likely token:** tea 78.3%, coffee 19.6%, water 2.2%. Tea is more likely, but not guaranteed.",
+              "**1 — keep the original prediction:** tea 60%, coffee 30%, water 10%.",
+              "**1.5 — make less likely tokens more competitive:** tea 51.7%, coffee 32.6%, water 15.7%."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Try the interactive lab below. It shows the original and adjusted probabilities in separate steps. Start at 1, compare 0 and 0.5, then try 1.5. Sample ten times at each setting. Ten draws can illustrate variation, but cannot measure the exact probabilities."
+          },
+          {
+            "type": "paragraph",
+            "text": "For an AI frontend engineer, lower settings can help when consistent wording matters; higher settings can help when brainstorming. **Temperature does not make an answer more factual.** Even at 0, a real model can give a wrong answer or vary between requests. Supported values and defaults depend on the model and provider."
           }
         ]
       },
