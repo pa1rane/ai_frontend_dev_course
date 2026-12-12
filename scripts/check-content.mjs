@@ -40,7 +40,7 @@ for(const ch of chapters){
 assert.equal(renderToStaticMarkup(React.createElement(InlineText,{text:'**Term:** *example* `value` <script>x</script>'})), '<strong>Term:</strong> <em>example</em> <code>value</code> &lt;script&gt;x&lt;/script&gt;');
 console.log('33 chapters, structured lesson blocks, safe inline rendering, interactive experiments, and 5 projects verified.');
 const path=readJson('../src/learning-path.json');
-const {ConceptLab,customLabIds,compareRetrieval}=loadTs('../src/ConceptLabs.tsx');
+const {ConceptLab,customLabIds,compareRetrieval,temperatureDistribution,sampleTokenIndex}=loadTs('../src/ConceptLabs.tsx');
 assert.equal(Object.keys(path).length,33);
 for(const ch of chapters){
  const g=path[ch.id];
@@ -49,6 +49,23 @@ for(const ch of chapters){
  assert.ok(Object.values(g.time).every(n=>Number.isInteger(n)&&n>0));
  if(customLabIds.includes(ch.id))assert.ok(renderToStaticMarkup(React.createElement(ConceptLab,{id:ch.id})).includes('concept-lab'));
 }
+const base=[.6,.3,.1];
+assert.deepEqual(temperatureDistribution(base,0),[1,0,0]);
+assert.deepEqual(temperatureDistribution(base,1),base);
+assert.ok(temperatureDistribution(base,.5)[0]>.78);
+const warm=temperatureDistribution(base,1.5);
+assert.deepEqual(warm.map(p=>(p*100).toFixed(1)),['51.7','32.6','15.7']);
+for(const t of [0,.1,.5,1,1.5,2]){
+ const p=temperatureDistribution(base,t);
+ assert.ok(Math.abs(p.reduce((a,b)=>a+b,0)-1)<1e-9);
+}
+assert.equal(sampleTokenIndex([1,0,0],.9999),0);
+assert.equal(sampleTokenIndex([0,1,0],0),1);
+assert.equal(sampleTokenIndex(base,.65),1);
+assert.equal(sampleTokenIndex(base,.95),2);
+const temperatureHtml=renderToStaticMarkup(React.createElement(ConceptLab,{id:1}));
+for(const term of ['Original model prediction','Your request setting','Adjusted chances','Sample 10 times','60.0%','30.0%','10.0%']) assert.ok(temperatureHtml.includes(term));
+console.log('Temperature distribution and sampling verified.');
 console.log('33 guided builds, timing plans and knowledge checkpoints; all new lab components render.');
 for (const [i,experiment] of experiments.entries()) {
  assert.ok(experiment[2].split('\n').every(line=>line.length<=110),`Chapter ${i+1} has overly long experiment lines`);
