@@ -8,7 +8,7 @@ const require=createRequire(import.meta.url);
 const loadTs=path=>{
   const src=fs.readFileSync(new URL(path,import.meta.url),'utf8');
   const js=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
-  const exp={};new Function('require','exports',js)(require,exp);return exp;
+  const exp={};new Function('require','exports',js)(createRequire(new URL(path,import.meta.url)),exp);return exp;
 };
 const readJson=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url),'utf8'));
 const chapters=readJson('../src/chapters.json');
@@ -34,7 +34,6 @@ for(const ch of chapters){
   assert.match(html,/<(?:ol|ul) class="lesson-list/);
   assert.match(html,/<aside class="lesson-callout/);
   assert.doesNotMatch(html,/\*\*|`/,`Unrendered markup in chapter ${id}`);
-  for(const key of ['checkQuestion','checkAnswer','next']) assert.ok(t[key]);
   assert.ok(new Function(experiments[id-1][2])()!==undefined);
   assert.equal(stories[id-1].length,3);
 }
@@ -45,10 +44,9 @@ const {ConceptLab,customLabIds,compareRetrieval}=loadTs('../src/ConceptLabs.tsx'
 assert.equal(Object.keys(path).length,33);
 for(const ch of chapters){
  const g=path[ch.id];
- for(const k of ['objective','mechanism','prerequisite','expected','debug'])assert.ok(g[k],`Missing ${k} in chapter ${ch.id}`);
+ for(const k of ['objective','expected','debug'])assert.ok(g[k],`Missing ${k} in chapter ${ch.id}`);
  assert.ok(g.steps.length>=3);
  assert.ok(Object.values(g.time).every(n=>Number.isInteger(n)&&n>0));
- assert.ok(g.assessment.options[g.assessment.correct]);
  if(customLabIds.includes(ch.id))assert.ok(renderToStaticMarkup(React.createElement(ConceptLab,{id:ch.id})).includes('concept-lab'));
 }
 console.log('33 guided builds, timing plans and knowledge checkpoints; all new lab components render.');
@@ -57,5 +55,48 @@ for (const [i,experiment] of experiments.entries()) {
 }
 assert.ok(chapters.every(c=>!('minutes' in c)), 'Timing must have only one source');
 assert.ok(tutorials['1'].sections.flatMap(s=>s.blocks).some(b=>b.text?.includes('**hallucination**')));
-assert.ok(!/transformer|attention|parameters/.test(path['1'].mechanism));
+assert.ok(!/transformer|attention|parameters/.test(JSON.stringify(tutorials['1'])));
 console.log('Beginner vocabulary, single timing source and readable playground line lengths verified.');
+
+const manifest=readJson('../src/curriculum.json');
+const ordered=manifest.modules.flatMap(m=>m.ids);
+assert.equal(ordered.length,33);assert.equal(new Set(ordered).size,33);
+assert.deepEqual(ordered.slice(9,20),[10,19,20,11,12,13,14,15,17,16,18]);
+for(const [i,id] of ordered.entries()){
+ const meta=manifest.lessons[id];
+ assert.ok(meta.concept&&meta.connection&&meta.why&&meta.memory&&meta.bridge);
+ assert.ok(meta.visual.length>=3);
+ assert.ok(meta.requires.every(dep=>ordered.indexOf(dep)>=0&&ordered.indexOf(dep)<i),`Invalid prerequisite for ${id}`);
+ if(i<29)assert.ok(meta.requires.every(dep=>ordered.indexOf(dep)<29));
+}
+assert.ok(manifest.modules.every(m=>m.recap&&m.challenge));
+const bank=readJson('../src/questions.json');
+let questionIds=new Set(),positions=[0,0,0];
+for(const id of ordered){
+ const questions=bank[id];
+ assert.ok(questions.length>=3&&questions.length<=5);
+ for(const q of questions){
+  assert.ok(!questionIds.has(q.id)&&q.id.startsWith(id+'-'));questionIds.add(q.id);
+  assert.ok(q.question&&q.options.length===3);
+  assert.equal(new Set(q.options.map(o=>o.id)).size,3);
+  assert.ok(q.options.every(o=>o.text&&o.reason));
+  assert.equal(new Set(q.options.map(o=>o.reason)).size,3);
+  const correct=q.options.findIndex(o=>o.id===q.correct);assert.ok(correct>=0);positions[correct]++;
+ }
+}
+assert.equal(questionIds.size,132);
+assert.ok(positions.every(n=>n>=40&&n<=48),JSON.stringify(positions));
+const {schedule,dueQuestions,sanitizeReview}=loadTs('../src/review.ts');
+const now=1000000,day=86400000;
+let record=schedule(undefined,true,now);
+assert.equal(record.due,now+day);
+record=schedule(record,true,record.due);
+assert.equal(record.level,1);assert.equal(record.due,now+4*day);
+assert.equal(schedule(record,false,now).level,0);
+assert.equal(schedule(record,false,now).due,now+day);
+assert.equal(dueQuestions({},[1],now).length,4);
+assert.equal(dueQuestions({'1-1':record},[1],now).length,3);
+assert.equal(dueQuestions({},[],now).length,0);
+assert.deepEqual(sanitizeReview({'bad':record,'1-1':{...record,level:99}}),{});
+assert.deepEqual(sanitizeReview({'1-1':record}),{'1-1':record});
+console.log('33 ordered prerequisite nodes, 8 module recaps, 132 option-explained MCQs, balanced answers and review scheduling verified.');

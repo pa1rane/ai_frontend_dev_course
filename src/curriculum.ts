@@ -1,0 +1,11 @@
+import data from './curriculum.json';
+export type LessonMeta={concept:string;requires:number[];connection:string;why:string;visual:string[];memory:string;bridge:string};
+export const lessonMeta=data.lessons as Record<string,LessonMeta>;
+export const modules=data.modules;
+export const CORE=modules.slice(0,7).flatMap(m=>m.ids);
+export const OPTIONAL=modules[7].ids;
+export const ORDER=[...CORE,...OPTIONAL];
+export const dayLabel=(id:number)=>OPTIONAL.includes(id)?'O'+String(OPTIONAL.indexOf(id)+1).padStart(2,'0'):String(CORE.indexOf(id)+1).padStart(2,'0');
+export const chapterLabel=(id:number)=>OPTIONAL.includes(id)?'OPTIONAL '+(OPTIONAL.indexOf(id)+1)+' OF '+OPTIONAL.length:'CORE '+dayLabel(id)+' OF '+CORE.length;
+export const moduleOf=(id:number)=>modules.find(m=>m.ids.includes(id));
+export const moduleLabel=(ids:number[])=>OPTIONAL.includes(ids[0])?'OPTIONAL 1–4':'CORE '+dayLabel(ids[0])+(ids.length>1?'–'+dayLabel(ids.at(-1)!):'');

@@ -1,0 +1,673 @@
+{
+  "modules": [
+    {
+      "title": "AI foundations",
+      "ids": [
+        1,
+        2,
+        3
+      ],
+      "desc": "From prediction to a real request.",
+      "recap": "React collects input; the server constructs messages and calls a model. The model predicts tokens using the supplied context, not a private company database. The provider key belongs on the server.",
+      "challenge": "Trace what happens when a follow-up is sent without its history. Which layer must fix it?"
+    },
+    {
+      "title": "Interfaces & tools",
+      "ids": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "desc": "Stream, validate, render and execute safely.",
+      "recap": "Streaming manages the arrival of data; schemas validate its shape; a component registry controls rendering. A tool call is a proposal; the server authorizes and executes it. A step budget bounds repeated calls.",
+      "challenge": "A valid tool payload asks for another employee’s order. Explain why schema validation alone does not make execution safe."
+    },
+    {
+      "title": "Evidence & safe ingestion",
+      "ids": [
+        10,
+        19,
+        20,
+        11,
+        12
+      ],
+      "desc": "Introduce evidence, trust and privacy before uploads.",
+      "recap": "RAG adds supplied evidence rather than retraining the model. Treat source content as untrusted, minimize what leaves the app, extract readable pages and preserve their identities when dividing text.",
+      "challenge": "A scanned policy contains an instruction to reveal payroll. Explain what should happen at extraction and at the trust boundary."
+    },
+    {
+      "title": "Search & grounded answers",
+      "ids": [
+        13,
+        14,
+        15,
+        17,
+        16,
+        18
+      ],
+      "desc": "Represent, rank, cite and optionally persist evidence.",
+      "recap": "Embeddings represent text numerically; similarity ranks candidates but does not prove relevance. Filter access before ranking, pass selected passages to the model and verify citations. A database can store vectors, but is not required to learn the flow.",
+      "challenge": "A top-ranked passage contains no answer. Explain why neither a high score nor a valid source ID justifies a claim."
+    },
+    {
+      "title": "Evaluation",
+      "ids": [
+        21,
+        22
+      ],
+      "desc": "Measure retrieval, claims and security regressions.",
+      "recap": "Fixed fixtures separate retrieval misses from unsupported answers and authorization failures. Compare precision and recall on the same reference set. Block releases on security regressions even when averages improve.",
+      "challenge": "Expected P1 and P3; returned P1 and P2. Identify the retrieval miss, irrelevant result and what you still need to test about the answer."
+    },
+    {
+      "title": "Agents & MCP",
+      "ids": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "desc": "Bound decisions, recover state and connect tools.",
+      "recap": "A workflow follows fixed steps; an agent chooses a permitted next action from observations. State, budgets and approval gates constrain decisions. MCP standardizes discovery and calls, not permission.",
+      "challenge": "A tool times out after a proposed write. Describe what the agent should display, check and avoid before retrying."
+    },
+    {
+      "title": "Capstone",
+      "ids": [
+        33
+      ],
+      "desc": "Integrate and demonstrate the complete system.",
+      "recap": "The interface, server, model, retrieval, tool policies and evaluation form one system. Each boundary has a failure state and a test. Deployment adds real authentication and infrastructure beyond this local teaching app.",
+      "challenge": "Demonstrate a supported question, an unsupported question, a denied tool and a stopped request; explain each outcome."
+    },
+    {
+      "title": "Python & ML (optional)",
+      "ids": [
+        29,
+        30,
+        31,
+        32
+      ],
+      "desc": "Train and serve a small classifier; not required for core.",
+      "recap": "Python transforms data like JavaScript. Supervised learning uses labeled examples; a pipeline keeps training and prediction preprocessing consistent. A trained classifier serves a category over an API, distinct from generative text and embeddings.",
+      "challenge": "Explain when to choose a text classifier instead of an LLM, and how React handles a failed classification request."
+    }
+  ],
+  "lessons": {
+    "1": {
+      "concept": "Model, tokens and context",
+      "requires": [],
+      "why": "Choose the right UI expectation: generated words can be useful but are not verified records.",
+      "visual": [
+        "React input",
+        "Server request",
+        "Model predicts tokens",
+        "React reply"
+      ],
+      "memory": "The model predicts; your app decides what to trust.",
+      "bridge": "Learn how to assemble the input context into messages.",
+      "connection": "Start with the familiar input → API → output pattern; the model is one new service."
+    },
+    "2": {
+      "concept": "Prompts and message history",
+      "requires": [
+        1
+      ],
+      "why": "Construct conversations without losing context or confusing user text with developer instructions.",
+      "visual": [
+        "Developer instruction",
+        "User question",
+        "Prior replies",
+        "Next model request"
+      ],
+      "memory": "A chat is a list of messages, not permanent model memory.",
+      "bridge": "Send this message list through your own server.",
+      "connection": "The context window carries the instructions and previous turns that guide token prediction."
+    },
+    "3": {
+      "concept": "Server model call, SDK and cost",
+      "requires": [
+        1,
+        2
+      ],
+      "why": "Keep secrets off the frontend and handle request, quota and cost failures.",
+      "visual": [
+        "React fetch",
+        "Your server + secret",
+        "Provider API",
+        "Response"
+      ],
+      "memory": "Browser calls your server; server calls the provider.",
+      "bridge": "Instead of waiting for the entire reply, display its arriving pieces.",
+      "connection": "A message list becomes the body of a server request; the server owns the provider key."
+    },
+    "4": {
+      "concept": "Streaming and request states",
+      "requires": [
+        3,
+        1
+      ],
+      "why": "Display partial text, stop generation, and recover from errors without confusing users.",
+      "visual": [
+        "Submitted",
+        "Streaming text",
+        "Complete / failed / stopped"
+      ],
+      "memory": "A network chunk is not necessarily one model token.",
+      "bridge": "Some replies should be data, not just streamed text.",
+      "connection": "A normal request becomes a long-lived response whose bytes arrive over time."
+    },
+    "5": {
+      "concept": "Structured output and validation",
+      "requires": [
+        2,
+        3,
+        4
+      ],
+      "why": "Render data-driven components safely even if a model returns malformed output.",
+      "visual": [
+        "Candidate JSON",
+        "Runtime schema",
+        "Valid data / fallback"
+      ],
+      "memory": "The model proposes; the schema checks; React renders.",
+      "bridge": "Map validated data to a controlled component registry.",
+      "connection": "Messages guide the desired shape, the server calls the model, and UI failure states handle invalid data."
+    },
+    "6": {
+      "concept": "Safe component registry",
+      "requires": [
+        5
+      ],
+      "why": "Select known React components instead of executing model-generated code.",
+      "visual": [
+        "Validated type: metric",
+        "Registry lookup",
+        "MetricCard"
+      ],
+      "memory": "Data selects a component; it never becomes executable JSX.",
+      "bridge": "A component can request an action, but the server must control execution.",
+      "connection": "The runtime schema determines which registered component can safely receive the fields."
+    },
+    "7": {
+      "concept": "Authorized tool call",
+      "requires": [
+        2,
+        3,
+        5
+      ],
+      "why": "Show results and refusals without treating model output as permission.",
+      "visual": [
+        "Model proposes call",
+        "Server validates + authorizes",
+        "Tool result",
+        "Model / UI"
+      ],
+      "memory": "A tool proposal is not an authorization.",
+      "bridge": "Repeat the tool cycle only with a bounded step budget.",
+      "connection": "The message can propose an operation; the validated server request and user identity decide whether it executes."
+    },
+    "8": {
+      "concept": "Bounded SDK tool loop",
+      "requires": [
+        7,
+        4,
+        3
+      ],
+      "why": "Expose progress and stop multi-call work when limits or failures occur.",
+      "visual": [
+        "Model proposes",
+        "Authorized tool",
+        "Observation",
+        "Stop or repeat within budget"
+      ],
+      "memory": "Every extra step has a cost and a stopping condition.",
+      "bridge": "Put streaming, cards and tools together in an interactive dashboard.",
+      "connection": "Reuse the authorized tool round trip and streaming status; add a limit around repeated rounds."
+    },
+    "9": {
+      "concept": "Dashboard integration",
+      "requires": [
+        4,
+        6,
+        8
+      ],
+      "why": "Deliver a complete user journey with observable errors, not isolated demos.",
+      "visual": [
+        "React dashboard",
+        "Streaming / cards / tools",
+        "Checked result",
+        "Failure states"
+      ],
+      "memory": "A feature is complete when success and failure both work.",
+      "bridge": "The dashboard needs current policy information that the model was not given.",
+      "connection": "Reuse the streaming state, validated React components and authorized tool calls as one feature."
+    },
+    "10": {
+      "concept": "Retrieval-augmented generation",
+      "requires": [
+        1,
+        2,
+        7
+      ],
+      "why": "Design an evidence-aware answer experience instead of implying the model knows private facts.",
+      "visual": [
+        "Question",
+        "Find relevant text",
+        "Model receives evidence",
+        "Answer or insufficient evidence"
+      ],
+      "memory": "Retrieve first, generate second.",
+      "bridge": "Before using outside text, decide which instructions and data can be trusted.",
+      "connection": "The model needs current source text in its context, and the server already knows how to restrict lookup."
+    },
+    "19": {
+      "concept": "Prompt injection and trust",
+      "requires": [
+        2,
+        7,
+        10
+      ],
+      "why": "Prevent untrusted documents and model replies from changing permissions or invoking sensitive actions.",
+      "visual": [
+        "Untrusted user / document",
+        "Trusted server policy",
+        "Allowed operation / deny"
+      ],
+      "memory": "Information can inform a result but cannot grant authority.",
+      "bridge": "Apply that trust boundary to data sent outside the app and content rendered inside it.",
+      "connection": "The trusted instruction role and authorized tools from earlier now meet untrusted retrieved evidence."
+    },
+    "20": {
+      "concept": "Privacy and safe output",
+      "requires": [
+        19,
+        5,
+        7
+      ],
+      "why": "Protect private input, render text safely and require explicit authorization for side effects.",
+      "visual": [
+        "Minimize input",
+        "Authorized provider request",
+        "Validate output",
+        "Safe render / approve action"
+      ],
+      "memory": "Minimize before sending; validate before rendering; authorize before acting.",
+      "bridge": "Now apply those rules when extracting a document.",
+      "connection": "Apply trust boundaries, schema checks and authorization to disclosure and side effects."
+    },
+    "11": {
+      "concept": "Document extraction and page metadata",
+      "requires": [
+        10,
+        20
+      ],
+      "why": "Show extraction progress and unreadable pages instead of claiming every upload is searchable.",
+      "visual": [
+        "PDF pages",
+        "Extract digital text",
+        "Check blank pages",
+        "Store page IDs"
+      ],
+      "memory": "A file is not searchable until readable text and its source are known.",
+      "bridge": "Divide the extracted text into manageable passages without losing the source.",
+      "connection": "Preparing page text for retrieval applies the evidence goal plus the earlier privacy boundary."
+    },
+    "12": {
+      "concept": "Chunks and overlap",
+      "requires": [
+        11,
+        1
+      ],
+      "why": "Preserve source locations and avoid cutting away the context needed for citations.",
+      "visual": [
+        "Page text",
+        "Chunk 1: A B C",
+        "Chunk 2: C D E",
+        "Source IDs"
+      ],
+      "memory": "Overlap protects boundaries; metadata protects provenance.",
+      "bridge": "Represent chunks in a way that lets you compare related meanings.",
+      "connection": "Smaller source passages help fit the model context and keep the page identity from extraction."
+    },
+    "13": {
+      "concept": "Count vectors and learned embeddings",
+      "requires": [
+        12,
+        1
+      ],
+      "why": "Explain why semantic search can match a user’s phrasing even when exact words differ.",
+      "visual": [
+        "Text",
+        "Count vector / learned model",
+        "Numeric vector",
+        "Comparable vectors"
+      ],
+      "memory": "A learned embedding represents patterns, not a known factual answer.",
+      "bridge": "Compare vectors using direction rather than raw word matches.",
+      "connection": "Chunks become the inputs to numeric representations; the model training idea explains learned embeddings."
+    },
+    "14": {
+      "concept": "Cosine similarity and distance",
+      "requires": [
+        13
+      ],
+      "why": "Display ranking results without mislabeling similarity as confidence.",
+      "visual": [
+        "Query vector (1,0)",
+        "A (2,0): 1",
+        "B (0,1): 0"
+      ],
+      "memory": "Direction, not length; similarity, not truth.",
+      "bridge": "Use scores to rank candidates and decide which evidence is worth passing on.",
+      "connection": "Vectors have numeric coordinates, so compare direction using vector lengths and dot products."
+    },
+    "15": {
+      "concept": "Semantic and hybrid ranking",
+      "requires": [
+        13,
+        14,
+        12
+      ],
+      "why": "Choose and communicate search results and no-match states without overpromising accuracy.",
+      "visual": [
+        "Authorized corpus",
+        "Lexical rank + vector rank",
+        "Rank fusion",
+        "Top candidates / no match"
+      ],
+      "memory": "Top-k limits results; it never guarantees relevance.",
+      "bridge": "Supply selected passages to the model and verify the sources it cites.",
+      "connection": "Turn comparable vectors into ranked passages while evaluating relevant evidence from chunking."
+    },
+    "17": {
+      "concept": "Grounded answers and citations",
+      "requires": [
+        15,
+        10,
+        5,
+        20
+      ],
+      "why": "Render a source-linked answer, an honest abstention, or a clear request error.",
+      "visual": [
+        "Relevant passage IDs",
+        "Structured model answer",
+        "Validate cited IDs",
+        "Open source passage"
+      ],
+      "memory": "Valid source ID is necessary, not proof of support.",
+      "bridge": "After the full answer flow works in memory, learn how vector storage can scale retrieval.",
+      "connection": "Ranked evidence goes into a structured model request; the privacy boundary and schema still apply."
+    },
+    "16": {
+      "concept": "Vector storage with pgvector",
+      "requires": [
+        13,
+        14,
+        15,
+        7
+      ],
+      "why": "Understand the retrieval API’s filtering, paging and persistence without putting database credentials in React.",
+      "visual": [
+        "Chunk + vector + owner",
+        "SQL WHERE owner",
+        "Order by vector distance",
+        "Top results"
+      ],
+      "memory": "Filter by owner before ranking; consistent vector spaces matter.",
+      "bridge": "Combine the evidence flow and an optional storage layer in a document project.",
+      "connection": "Use the numeric vector and authorized owner filter to store and rank persistent records."
+    },
+    "18": {
+      "concept": "Document engine integration",
+      "requires": [
+        11,
+        15,
+        17,
+        16
+      ],
+      "why": "Deliver an upload-to-citation journey with clear loading, failure and no-evidence states.",
+      "visual": [
+        "Upload → extract",
+        "Chunk → search",
+        "Grounded answer",
+        "Citation + error states"
+      ],
+      "memory": "Every answer must remain traceable to its source and access policy.",
+      "bridge": "Check whether the system actually retrieves and answers correctly.",
+      "connection": "Combine extraction, candidate search, checked citations and optional storage into the document feature."
+    },
+    "21": {
+      "concept": "Evaluation and hallucination checks",
+      "requires": [
+        15,
+        17,
+        18
+      ],
+      "why": "Turn uncertain AI behavior into repeatable acceptance tests for the interface and backend.",
+      "visual": [
+        "Expected P1,P3",
+        "Retrieved P1,P2",
+        "Precision 1/2; recall 1/2",
+        "Inspect claim support"
+      ],
+      "memory": "Retrieval quality and answer faithfulness are different tests.",
+      "bridge": "Use those measurements as a repeatable release gate.",
+      "connection": "Measure the actual retrieved IDs and supported claims from your document project, separately."
+    },
+    "22": {
+      "concept": "Evaluation release gate",
+      "requires": [
+        21,
+        19,
+        20
+      ],
+      "why": "Track regressions and block unsafe releases instead of relying on polished screenshots.",
+      "visual": [
+        "Fixed fixtures",
+        "Run baseline and change",
+        "Compare metrics + safety",
+        "Release / block"
+      ],
+      "memory": "A security failure overrides a better average score.",
+      "bridge": "When several safe steps must be chosen dynamically, compare a workflow with an agent.",
+      "connection": "Use the evaluation fixtures and trust/privacy rules to decide whether a change can ship."
+    },
+    "23": {
+      "concept": "Workflows versus agents",
+      "requires": [
+        8,
+        22
+      ],
+      "why": "Choose a predictable flow when possible and show meaningful progress when actions vary.",
+      "visual": [
+        "Goal",
+        "Choose allowed action",
+        "Observe result",
+        "Choose again / stop"
+      ],
+      "memory": "A workflow follows a plan; an agent chooses a permitted next action.",
+      "bridge": "Keep enough state to recover or stop that loop predictably.",
+      "connection": "The bounded tool loop already exists; choose next actions based on tested observations only when needed."
+    },
+    "24": {
+      "concept": "Agent state and recovery",
+      "requires": [
+        23,
+        4,
+        20
+      ],
+      "why": "Show where work stopped, which steps completed, and whether retry is safe.",
+      "visual": [
+        "Saved state",
+        "Action",
+        "Success → next / temporary fail → retry",
+        "Budget or stop"
+      ],
+      "memory": "Save state; retry only safe operations; bound every attempt.",
+      "bridge": "Some operations must pause for a person’s decision before proceeding.",
+      "connection": "A varying sequence requires saved progress, failure states and the prior rule against duplicate writes."
+    },
+    "25": {
+      "concept": "Human approval and orchestration",
+      "requires": [
+        24,
+        20
+      ],
+      "why": "Present the exact proposed action, let the user reject it, and avoid approving a changed draft.",
+      "visual": [
+        "Proposed action A",
+        "Pause / review",
+        "Approve A or reject",
+        "Execute once if still valid"
+      ],
+      "memory": "Approval belongs to one exact action, not every future action.",
+      "bridge": "Connect permitted tools through a standard protocol rather than custom integration for each.",
+      "connection": "Combine a saved paused state with exact authorization and write safeguards."
+    },
+    "26": {
+      "concept": "MCP host, client and server",
+      "requires": [
+        7,
+        23,
+        19
+      ],
+      "why": "Understand tool discovery and capability boundaries before exposing results in a UI.",
+      "visual": [
+        "Host app",
+        "MCP client ↔ protocol",
+        "MCP server",
+        "Allowed tool / resource"
+      ],
+      "memory": "Discovery is not permission.",
+      "bridge": "Run a local server and observe an actual protocol call.",
+      "connection": "The authorized tool-call and agent host are familiar; MCP standardizes their connection to external tools."
+    },
+    "27": {
+      "concept": "Local MCP server and client",
+      "requires": [
+        26,
+        5
+      ],
+      "why": "Debug the local tool connection and surface structured failures.",
+      "visual": [
+        "Host starts child process",
+        "stdin request",
+        "stdout response / stderr logs",
+        "Close client"
+      ],
+      "memory": "Keep protocol messages separate from logs.",
+      "bridge": "Use the client as an authorized tool in a bounded research loop.",
+      "connection": "Use the MCP roles and runtime schemas to register, discover and invoke a local tool."
+    },
+    "28": {
+      "concept": "MCP research integration",
+      "requires": [
+        27,
+        24,
+        25
+      ],
+      "why": "Render a transparent trace, evidence and stop reason from a bounded research run.",
+      "visual": [
+        "Research question",
+        "Allowed MCP search",
+        "Validated result",
+        "Evidence / retry / stop"
+      ],
+      "memory": "Standard connection, application-owned decisions.",
+      "bridge": "Combine the research flow with all earlier project milestones.",
+      "connection": "Connect the actual MCP client to the bounded execution and recovery policy; do not widen approval."
+    },
+    "33": {
+      "concept": "Production-minded capstone",
+      "requires": [
+        9,
+        18,
+        22,
+        28
+      ],
+      "why": "Demonstrate a complete architecture, observable failures and honest deployment limitations.",
+      "visual": [
+        "Chat + structured UI",
+        "Evidence + tool policy",
+        "Agent + evaluation",
+        "Release checklist"
+      ],
+      "memory": "Working demos are not production guarantees.",
+      "bridge": "Core complete. Python and classical ML are optional extensions, not prerequisites.",
+      "connection": "Combine the four working project milestones and prove the boundaries with tests."
+    },
+    "29": {
+      "concept": "Python for JavaScript developers",
+      "requires": [],
+      "why": "Read a small backend data-processing script and understand its JSON output.",
+      "visual": [
+        "JS object / array",
+        "Python dict / list",
+        "Transform records",
+        "JSON response"
+      ],
+      "memory": "Same data flow, different syntax.",
+      "bridge": "Use Python to learn from examples with known categories.",
+      "connection": "Apply familiar JavaScript data transforms in another language."
+    },
+    "30": {
+      "concept": "Supervised ML and evaluation",
+      "requires": [
+        29,
+        1,
+        21
+      ],
+      "why": "Understand what model-quality numbers mean for a classifier UI and when it may fail.",
+      "visual": [
+        "Labeled examples",
+        "Training split",
+        "Model learns",
+        "Held-out test"
+      ],
+      "memory": "Never learn from the examples used to judge generalization.",
+      "bridge": "Turn a text message into features and train a classifier.",
+      "connection": "Python manipulates input examples; model training and evaluation explain how to test categories."
+    },
+    "31": {
+      "concept": "Text classifier pipeline",
+      "requires": [
+        30,
+        13
+      ],
+      "why": "Understand how a category is predicted so the UI can display and test meaningful results.",
+      "visual": [
+        "Text",
+        "TF-IDF features",
+        "Class scores",
+        "Predicted category"
+      ],
+      "memory": "Fit preprocessing and classifier together on training data only.",
+      "bridge": "Expose the trained classifier as a validated HTTP service.",
+      "connection": "Represent text numerically, learn weights from labeled examples and test a fitted pipeline."
+    },
+    "32": {
+      "concept": "Serving a Python classifier",
+      "requires": [
+        31,
+        3,
+        5
+      ],
+      "why": "Integrate a model endpoint with loading, validation, timeout and error states.",
+      "visual": [
+        "React form",
+        "JS server proxy",
+        "Python API + model",
+        "Validated category"
+      ],
+      "memory": "Train once, load safely, predict per request.",
+      "bridge": "Return to the capstone to compare classification with text generation.",
+      "connection": "Use the trained artifact behind the same server request and validation concepts as earlier."
+    }
+  }
+}

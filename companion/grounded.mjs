@@ -14,9 +14,9 @@ export async function groundedAnswer(question,evidence,generate) {
       return candidate.abstained ? answerMock([]) : candidate;
     }
   } catch {
-    // A malformed/failed structured response is not a verified answer.
+    throw Error("Grounded generation failed");
   }
-  return answerMock([]);
+  throw Error("Invalid grounded response");
 }
 
 export async function liveGrounded(question,evidence,signal) {
